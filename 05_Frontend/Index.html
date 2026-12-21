@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lancar Jaya Rent Car</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: a working counter app for a small Cikarang rental office, plain and quick.
+   IDEA: the rental desk itself, with a number plate as its mark and the road as its band.
+   PICTURE: the booking tools are the picture; a side-view car on asphalt in the hero.
+   COLOUR and TYPE: warm paper white, asphalt grey, one signal red; Archivo throughout.
+   LAYOUT: top bar with tabs, one view at a time, content up to 1240px, stacks below 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#131416);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#1b1d20,#ecebe6);--muted:light-dark(#5b5f66,#a7aab0);--line:light-dark(#dcd7cc,#34373c);--soft:light-dark(#efece4,#25282c);--asphalt:light-dark(#25282d,#0c0d0f);--red:light-dark(#c41e33,#ff6475);--redbg:light-dark(#fbe7e9,#3a1c21);--ok:light-dark(#2d7a45,#6fd18f);--okbg:light-dark(#e4f3e8,#17301f);--warn:light-dark(#8a5a00,#f0c060);--warnbg:light-dark(#fbf0d9,#33280f);--blue:light-dark(#2459b8,#8fb4ff);--bluebg:light-dark(#e5edfb,#18243d);--grey:light-dark(#5b5f66,#a7aab0);--greybg:light-dark(#eceae5,#2a2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(26px,3vw,36px);font-weight:800}h3{font-size:18px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);width:100%}
+textarea{min-height:88px;resize:vertical}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.btn{min-height:44px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:transparent;color:var(--ink)}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted)}.small{font-size:14px}.err{color:var(--red);font-weight:600;font-size:15px;min-height:1.4em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-Pending{background:var(--warnbg);color:var(--warn)}.b-Confirmed{background:var(--bluebg);color:var(--blue)}.b-OnRent{background:var(--redbg);color:var(--red)}.b-Completed{background:var(--okbg);color:var(--ok)}.b-Cancelled{background:var(--greybg);color:var(--grey)}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--asphalt);color:#f3f1ea;position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.plate{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;color:#f3f1ea;text-decoration:none}
+.plate b{background:#fff;color:#111;border:2px solid #111;outline:2px solid #fff;border-radius:6px;padding:2px 9px;font-size:15px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{color:#d6d3cb;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:9px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#f3f1ea;color:#111}
+@media(max-width:600px){.top .wrap{gap:4px}nav{margin-left:0;flex-wrap:nowrap;overflow-x:auto;width:100%}nav a{padding:8px 12px;flex:none}}
+nav a:hover{color:#fff}
+.themebtn{min-height:40px;padding:6px 12px;border-radius:9px;border:1.5px solid #6b6f76;background:transparent;color:#f3f1ea;font-weight:600;cursor:pointer;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+<a class="plate" href="#home"><b>B 1 LJ</b> Lancar Jaya Rent Car</a>
+<nav aria-label="Main">
+<a href="#home">Home</a><a href="#fleet">Fleet</a><a href="#rent">Rent</a><a href="#my">My Rentals</a><a href="#admin">Admin</a><a href="#project">Project</a>
+</nav>
+<button class="themebtn" id="theme" type="button">Dark mode</button>
+</div></header>
+
+<main>
+<!-- HOME -->
+<style>
+.hero{background:var(--asphalt);color:#f3f1ea;padding:clamp(28px,4vw,56px) 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:end}
+.hero h1{font-size:clamp(32px,4.4vw,52px);font-weight:800}
+.hero p{color:#c9c6be;max-width:52ch}
+.qs{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px;margin:22px 0 32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qs .full{grid-column:1/-1}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{flex:1;margin:0;text-align:center;padding:10px;cursor:pointer;font-weight:600;min-height:44px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.scene{align-self:end}.scene svg{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:28px auto}
+.facts .card b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800}
+.reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.stars{color:var(--red);letter-spacing:2px;font-size:18px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.reviews{grid-template-columns:1fr}}
+@media(max-width:480px){.qs{grid-template-columns:1fr}}
+</style>
+<section id="v-home" data-view="home">
+<div class="hero"><div class="wrap">
+<div>
+<h1>Find a free car in Cikarang for your dates</h1>
+<p>Pick your dates, see which of our 8 cars are free, and get the full price before you book. Pickup at our Jababeka office, 07:00–21:00 WIB. Rental duration is calculated in 24-hour periods.</p>
+<form class="qs" id="qs" novalidate>
+<div><label for="qs-p">Pickup date</label><input type="date" id="qs-p" required></div>
+<div><label for="qs-r">Return date</label><input type="date" id="qs-r" required></div>
+<div class="full seg" role="radiogroup" aria-label="Rental type"><label><input type="radio" name="qs-t" value="self" checked>Self-drive</label><label><input type="radio" name="qs-t" value="driver">With driver</label></div>
+<p class="err full" id="qs-err" style="margin:0;min-height:0"></p>
+<button class="btn red full" type="submit">Find a car</button>
+</form>
+</div>
+<div class="scene" aria-hidden="true" id="scene"></div>
+</div></div>
+<div class="wrap">
+<div class="facts" id="facts"></div>
+<div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:14px"><h2>What customers say</h2><span class="muted small" id="avg-line"></span></div>
+<div class="reviews" id="latest"></div>
+<p class="muted small" style="margin:-24px 0 40px">Fleet details are seeded from the Group 7 case study. Customer rentals and reviews appear after they are recorded in the shared database.</p>
+</div>
+</section>
+
+<!-- FLEET -->
+<style>
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.car{display:flex;flex-direction:column;gap:6px}
+.car .pic{background:light-dark(#efece4,#4a4e55);border-radius:12px;padding:10px 6px 0;margin-bottom:6px}.car .pic svg{width:100%;height:auto;display:block}
+.car .price{font-size:22px;font-weight:800}.car .price span{font-size:14px;font-weight:500;color:var(--muted)}
+.spec{display:flex;gap:6px;flex-wrap:wrap}.spec span{background:var(--soft);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600}
+.car .btn{margin-top:auto}
+@media(max-width:700px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-fleet" data-view="fleet" hidden><div class="wrap" style="padding-block:32px 48px">
+<h2>Our fleet, from Rp250.000 a day</h2>
+<div class="filters">
+<div><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Model or code"></div>
+<div><label for="f-type">Type</label><select id="f-type"><option value="">All types</option><option>City car</option><option>MPV</option><option>Premium MPV</option><option>Van</option></select></div>
+<div><label for="f-tr">Transmission</label><select id="f-tr"><option value="">Any</option><option>Manual</option><option>Automatic</option></select></div>
+<div><label for="f-seats">Seats</label><select id="f-seats"><option value="">Any</option><option value="5">5 seats</option><option value="7">7 seats</option><option value="15">15 seats</option></select></div>
+</div>
+<div class="row" id="cmpbar" hidden style="margin-bottom:14px;align-items:center"><span id="cmpn" class="small"></span><button class="btn sm" id="cmpgo" type="button">Compare</button><button class="btn sm ghost" id="cmpclr" type="button">Clear</button></div>
+<div class="cars" id="cars"><p class="muted">Loading cars…</p></div>
+</div></section>
+
+<!-- RENT -->
+<style>
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:18px 0 22px;list-style:none;padding:0}
+.steps li{border-top:5px solid var(--line);padding-top:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.steps li.on{border-color:var(--red);color:var(--ink)}.steps li.done{border-color:var(--ink);color:var(--ink)}
+.pane{max-width:860px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--panel);display:block;margin:0;font-weight:500}
+.opt:has(input:checked){border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
+.opt input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.opt svg{width:100%;height:auto;display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:10px 0}.chk input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none;accent-color:var(--red)}
+.nav-btns{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+.sum td:first-child{color:var(--muted)}.sum tr.total td{color:var(--ink);font-size:20px;font-weight:800;border-bottom:0}
+.success{border:2px solid var(--ok);background:var(--okbg)}
+.code{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:.02em}
+@media(max-width:600px){.two{grid-template-columns:1fr}.steps li{font-size:0}.steps li::after{content:attr(data-n);font-size:13px}}
+</style>
+<section id="v-rent" data-view="rent" hidden><div class="wrap" style="padding-block:32px 48px">
+<h2>Rent a car in 5 steps</h2>
+<ol class="steps" id="steps"></ol>
+<div class="pane" id="pane"></div>
+</div></section>
+
+<!-- MY RENTALS -->
+<style>
+.stampcard{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stamp{width:64px;height:64px;border-radius:50%;border:2.5px dashed var(--line);display:grid;place-items:center}
+.stamp.on{border:2.5px solid var(--red);background:var(--redbg)}
+.stamp svg{width:46px;height:auto}
+.voucher{background:var(--red);color:#fff;border-radius:14px;padding:16px 20px;font-weight:700;margin:10px 0}
+.starbtn{background:none;border:0;font-size:34px;cursor:pointer;color:var(--line);padding:0 2px;min-height:44px}.starbtn.on{color:var(--red)}
+</style>
+<section id="v-my" data-view="my" hidden><div class="wrap" style="padding-block:32px 48px">
+<h2>My rentals and loyalty card</h2>
+<form class="row" id="my-form" style="margin:18px 0;max-width:560px" novalidate>
+<div style="flex:1 1 240px"><label for="my-wa">WhatsApp number</label><input id="my-wa" inputmode="numeric" placeholder="e.g. 0812000100" autocomplete="tel"></div>
+<button class="btn red" type="submit">Check</button>
+</form>
+<p class="muted small">Use the WhatsApp number you entered when making your rental booking.</p>
+<p class="err" id="my-err"></p>
+<div id="my-out"></div>
+</div></section>
+
+<!-- ADMIN -->
+<style>
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 20px}
+.subtabs button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer}
+.subtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.late{color:var(--red);font-weight:800}
+.cal{border-collapse:separate;border-spacing:3px;font-size:13px}.cal th{padding:4px;text-align:center;border:0;white-space:nowrap}.cal td{border:0;padding:0;height:42px;min-width:62px;border-radius:6px;background:var(--soft);text-align:center;font-size:12px;font-weight:600}
+.cal td.carcell{background:none;text-align:left;font-size:14px;padding-right:10px;white-space:nowrap}
+.c-Pending{background:var(--warnbg)!important;color:var(--warn)}.c-Confirmed{background:var(--bluebg)!important;color:var(--blue)}.c-OnRent{background:var(--redbg)!important;color:var(--red)}.c-Completed{background:var(--okbg)!important;color:var(--ok)}.c-Maint{background:repeating-linear-gradient(45deg,var(--greybg) 0 6px,var(--soft) 6px 12px)!important;color:var(--grey)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts a{font-size:13px;font-weight:600;color:var(--blue);padding:6px 2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpis b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:800;white-space:nowrap}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{background:var(--soft);border-radius:6px;height:22px;overflow:hidden}.bars .f{height:100%;background:var(--red);border-radius:6px}
+@media(max-width:860px){.cols2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-admin" data-view="admin" hidden><div class="wrap" style="padding-block:32px 48px">
+<div id="admin-login" class="card" style="max-width:420px">
+<h2>Admin login</h2>
+<form id="pin-form" style="margin-top:14px" novalidate>
+<label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+<p class="err" id="pin-err"></p>
+<button class="btn red" type="submit">Log in</button>
+<p class="muted small">Use the administrator PIN configured in Apps Script Script Properties.</p>
+</form>
+</div>
+<div id="admin-panel" hidden>
+<div class="row" style="justify-content:space-between;align-items:center"><h2>Admin panel</h2><button class="btn ghost sm" id="logout">Log out</button></div>
+<div class="subtabs" id="subtabs">
+<button data-t="today" aria-pressed="true">Today</button><button data-t="cal" aria-pressed="false">Fleet calendar</button><button data-t="all" aria-pressed="false">All rentals</button><button data-t="rep" aria-pressed="false">Reports</button><button data-t="demo" aria-pressed="false">Fleet &amp; database</button>
+</div>
+<div id="admin-out"></div>
+</div>
+</div></section>
+<!-- PROJECT -->
+<section id="v-project" data-view="project" hidden><div class="wrap" style="padding-block:32px 48px">
+<p class="muted small" style="margin:0 0 6px">President University · Artificial Intelligence for Information System · Lecturer: Andi Pujo Rahadi · 2026</p>
+<h2>Group 7: how this app covers the 14 user stories</h2>
+<p class="muted">Fatima (012202505017) · Rafli Bihaqi Zikrillah (012202405032) · Tati Cahyati (012202505022)</p>
+<div class="card" style="padding:8px 16px;margin:18px 0"><table class="stack"><thead><tr><th>ID</th><th>User story</th><th>Priority</th><th>Where to try it</th></tr></thead><tbody id="us"></tbody></table></div>
+<h2 style="margin-top:28px">Success metrics, tested in the app</h2>
+<div class="cols2" style="margin-top:14px">
+<div class="card"><h3>M1 · 0 overlapping active rentals accepted</h3><p class="small muted">20 non-destructive backend cases for car availability, active statuses, date overlap and duplicate submissions.</p><button class="btn red" id="m1" type="button">Run 20 cases</button><div id="m1o"></div></div>
+<div class="card"><h3>M2 · 100% price accuracy</h3><p class="small muted">22 non-destructive backend checks for fleet pricing, driver fees, discounts and the agreed late-fee examples.</p><button class="btn red" id="m2" type="button">Run 22 cases</button><div id="m2o"></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>M3 · 4 of 5 first-time testers book within 3 minutes</h3><p class="small" style="margin-bottom:0">Give each tester a phone with the Rent page open and no help. The confirmation screen shows how long the booking took. Record each time and any help given.</p></div>
+<h2 style="margin-top:28px">Controlled handling for details marked TBD</h2>
+<p class="muted small">The application does not silently invent a business rule. Where the charging basis or repeated-fee detail was not approved in the project requirements, the system uses an Admin review step instead of applying an assumed automatic charge.</p>
+<div class="card" style="padding:8px 16px;margin-top:10px"><table class="stack"><thead><tr><th>Requirement detail</th><th>System handling in this build</th></tr></thead><tbody>
+<tr><td>Child seat (listed Rp50,000) and Cikarang delivery (listed Rp75,000)</td><td>Can be requested, but the amount is not automatically charged because the billing basis is TBD. Admin enters the agreed final amount before confirming the rental.</td></tr>
+<tr><td>Extra driver hour (Rp30,000)</td><td>Not selectable during customer booking and never added automatically. It remains separate from the late-return fee.</td></tr>
+<tr><td>C08 Toyota Hiace Commuter</td><td>With-driver rental only. The driver fee is calculated at Rp200,000 per 24-hour rental day.</td></tr>
+<tr><td>Driver capacity and assignment</td><td>At most two overlapping with-driver reservations can hold a driver slot. A request without a currently available driver stays Pending; Admin assigns the actual driver before Confirmed.</td></tr>
+<tr><td>BR-10 gender preference</td><td>Customer selects preference only. If Female is unavailable but Male is available, the effective preference automatically switches to Male. Admin still assigns the actual driver.</td></tr>
+<tr><td>Partial-hour late return</td><td>Only completed whole hours count. For Daihatsu Xenia: 2 hours = Rp65,000; exactly 4 hours = Rp130,000; more than 4 hours = Rp325,000.</td></tr>
+<tr><td>Late return beyond 24 hours</td><td>The system applies the agreed one-full-day threshold once and flags the record for Admin review. It does not invent a repeating daily penalty.</td></tr>
+<tr><td>Late return that conflicts with the next booking</td><td>Admin receives an overdue alert; reassignment, cancellation and compensation are not automatic.</td></tr>
+<tr><td>Rental status and cancellation</td><td>Pending → Confirmed → On Rent → Completed; Pending or Confirmed may be Cancelled. On Rent cannot be cancelled through this workflow.</td></tr>
+<tr><td>Voucher when a booking is cancelled</td><td>A voucher consumed by that rental is restored when the rental is cancelled before pickup.</td></tr>
+<tr><td>Stale Pending bookings</td><td>Not automatically expired; Admin reviews and updates them.</td></tr>
+<tr><td>Reports</td><td>Income is based on Completed rentals plus late fees by pickup date. Mileage is odometer-in minus odometer-out. Utilization is booked rental days divided by calendar days in the month.</td></tr>
+<tr><td>Customer identity</td><td>WhatsApp number identifies the customer. KTP/SIM A check is stored as a checkbox only; document numbers are never collected or stored.</td></tr>
+<tr><td>Admin credentials</td><td>PIN is stored in Apps Script Script Properties, not in the Google Sheet or frontend source. Configure ADMIN_PIN before deployment.</td></tr>
+<tr><td>Shared data</td><td>Bookings, customer records, fleet, reviews and reports are shared through the linked Google Sheet, not each visitor's browser storage.</td></tr>
+</tbody></table></div>
+</div></section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:50}
+.modal .box{background:var(--panel);border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;max-width:92vw}
+footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(--muted)}
+</style>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" id="modal-box"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<footer><div class="wrap">Lancar Jaya Rent Car · Group 7: Fatima, Rafli Bihaqi Zikrillah, Tati Cahyati · Artificial Intelligence for Information System, President University · Customer, rental and review records are stored in the linked Google Sheets database. <a href="#admin" style="color:inherit">Admin</a></div></footer>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+new Intl.NumberFormat('id-ID').format(Math.round(n||0));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const utc=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const diff=(a,b)=>Math.round((utc(b)-utc(a))/864e5);
+const longDate=s=>parse(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const shortDate=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const first=n=>String(n||'').split(' ')[0];
+const ACTIVE=['Pending','Confirmed','On Rent'];
+const isOverlap=(aS,aE,bS,bE)=>aS<=bE&&bS<=aE;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- car drawing ---------- */
+const SHAPES={
+'City car':{b:'M40 100Q40 78 62 74L96 70L124 46Q132 40 146 40L206 40Q220 40 228 50L248 72Q272 76 276 92L276 104Q276 108 272 108L44 108Q40 108 40 104Z',w:'M104 70L128 50Q132 46 140 46L170 46L170 70ZM178 46L204 46Q214 46 220 54L234 70L178 70Z',x:[92,232]},
+'MPV':{b:'M24 100Q24 76 48 72L84 66L112 40Q120 32 136 32L252 32Q270 32 278 46L292 72Q300 78 300 92L300 104Q300 108 296 108L28 108Q24 108 24 104Z',w:'M92 66L118 42Q122 38 132 38L178 38L178 66ZM186 38L246 38Q260 38 266 48L278 66L186 66Z',x:[76,256]},
+'Van':{b:'M20 104L20 40Q20 24 36 24L262 24Q280 24 290 44L304 78Q306 84 306 92L306 104Q306 108 302 108L24 108Q20 108 20 104Z',w:'M34 34L90 34L90 64L34 64ZM98 34L154 34L154 64L98 64ZM162 34L218 34L218 64L162 64ZM226 34L262 34Q274 34 280 46L290 64L226 64Z',x:[70,258]}};
+SHAPES['Premium MPV']=SHAPES.MPV;
+function carSvg(type,color,label){const s=SHAPES[type]||SHAPES.MPV;return `<svg viewBox="0 0 320 136" role="img" aria-label="${esc(label||type)}"><ellipse cx="160" cy="124" rx="140" ry="7" fill="#000" opacity=".18"/><path d="${s.b}" fill="${color}" stroke="#0003" stroke-width="2"/><path d="M40 88H290" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><path d="${s.w}" fill="#1f2a36" opacity=".85"/>${s.x.map(x=>`<circle cx="${x}" cy="108" r="18" fill="#1a1b1e"/><circle cx="${x}" cy="108" r="7" fill="#b9bcc2"/>`).join('')}</svg>`}
+
+/* ---------- sample data (fictional) ---------- */
+const CARS=[
+['C01','Toyota Agya','City car',5,'Manual',250000,'B 1021 LJA',false,'#c41e33'],
+['C02','Honda Brio Satya','City car',5,'Automatic',275000,'B 1734 LJB',false,'#e7e2d6'],
+['C03','Daihatsu Xenia','MPV',7,'Manual',325000,'B 2210 LJC',false,'#3a6ea5'],
+['C04','Toyota Avanza','MPV',7,'Manual',350000,'B 2468 LJD',false,'#2b2d31'],
+['C05','Toyota Avanza','MPV',7,'Automatic',375000,'B 2579 LJE',false,'#9aa0a8'],
+['C06','Mitsubishi Xpander','MPV',7,'Automatic',450000,'B 3112 LJF',false,'#7a1f2b'],
+['C07','Toyota Innova Reborn','Premium MPV',7,'Automatic',600000,'B 3388 LJG',false,'#4a4f57'],
+['C08','Toyota Hiace Commuter','Van',15,'Manual',1200000,'B 7015 LJH',true,'#f1efe9']
+].map(([car_id,model,type,seats,transmission,price_per_day,plate_no,driver_only,color])=>({car_id,model,type,seats,transmission,price_per_day,plate_no,driver_only,status:'Active',color}));
+const ADDONS=[{code:'A01',name:'Driver',price:200000,unit:'per 24-hour rental day',customer_selectable:true},{code:'A02',name:'Child car seat',price:50000,unit:'charging basis TBD',customer_selectable:true},{code:'A03',name:'Delivery and pickup in Cikarang',price:75000,unit:'charging basis TBD',customer_selectable:true},{code:'A04',name:'Extra driver hour',price:30000,unit:'per hour; not a customer booking option',customer_selectable:false}];
+const DRIVERS=[{id:'D01',driver_id:'D01',name:'Mas Ujang',gender:'Male',is_active:true},{id:'D02',driver_id:'D02',name:'Pak Darto',gender:'Male',is_active:true}];
+let driverRoster=[];
+const driverName=id=>((driverRoster.find(x=>x.driver_id===id)||DRIVERS.find(x=>x.id===id)||{}).name)||'';
+const SET={open_time:'07:00',close_time:'21:00',max_days:14,booking_window_days:30,drivers_count:2,long_rent_days:7,long_rent_discount:10,loyalty_target:5,loyalty_discount:15,late_fee_percent:10,admin_pin:'LOCAL-PREVIEW-ONLY',admin_wa:''};
+const NAMES=['Budi Santoso','Siti Rahma','Andi Wijaya','Dewi Lestari','Rizky Pratama','Putri Ayu','Fajar Nugroho','Maya Sari','Agus Setiawan','Rina Kartika','Dimas Saputra','Nadia Putri','Hendra Gunawan','Lia Amelia','Yoga Permana','Intan Permata','Bayu Aji','Citra Dewi','Rudi Hartono','Wulan Sari','Eko Prasetyo','Tika Anggraini','Arif Hidayat','Sinta Maharani','Galih Ramadhan'];
+const COMMENTS=['Clean car and easy pickup at the office.','Booking took two minutes, the price was clear.','Driver was on time and friendly.','Good condition, AC very cold.','Will rent again for mudik.','Smooth return, no hidden fees.','Car was ready early, thank you.','Great for a family trip to Bandung.'];
+
+let db;
+function seed(){
+  const R=rng(20261201),t=today(),d={cars:CARS.map(c=>({...c})),rentals:[],customers:[],reviews:[],seq:0};
+  NAMES.forEach((n,i)=>d.customers.push({wa_number:'628120000'+(100+i),name:n,total_rentals:0,stamps:0,voucher_available:false,joined_date:addDays(t,-120+i)}));
+  const times=['08:00','09:00','10:00','13:00','15:00'];
+  d.cars.forEach(car=>{
+    let cur=addDays(t,-62+Math.floor(R()*4));
+    for(;;){
+      const len=1+Math.floor(R()*5),start=cur,ret=addDays(start,len);
+      if(diff(t,start)>18)break;
+      const c=d.customers[Math.floor(R()*d.customers.length)],time=times[Math.floor(R()*times.length)];
+      const status=ret<t?(R()<.12?'Cancelled':'Completed'):(start<=t?'On Rent':(R()<.5?'Confirmed':'Pending'));
+      const addons=R()<.2?['A02']:[],q=calc(car,len,car.driver_only,addons,null,d);
+      const r={rental_id:'RN-'+start.replace(/-/g,'')+'-'+String(++d.seq).padStart(3,'0'),created_at:addDays(start,-2-Math.floor(R()*6)),car_id:car.car_id,pickup_date:start,return_date:ret,pickup_time:time,days:len,with_driver:car.driver_only,addons,delivery_address:'',customer_name:c.name,wa_number:c.wa_number,car_price:q.car_price,addon_price:q.addon_price,discount:q.discount,total_price:q.total_price,voucher_used:false,driver_pref:'Any',driver_id:car.driver_only?(R()<.5?'D01':'D02'):'',driver_wait:false,status,docs_checked:status==='On Rent'||status==='Completed',odometer_out:'',odometer_in:'',actual_return:'',late_fee:0,notes:''};
+      if(r.docs_checked)r.odometer_out=20000+Math.floor(R()*40000);
+      if(status==='Completed'){
+        r.odometer_in=r.odometer_out+len*(80+Math.floor(R()*120));
+        const lateH=R()<.1?(R()<.5?2:6):0,[h,m]=time.split(':').map(Number),dt=new Date(parse(ret));dt.setHours(h-1+lateH+ (lateH?1:0),m);
+        r.actual_return=ymd(dt)+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes());
+        r.late_fee=lateFee(r,r.actual_return,car);
+        c.total_rentals++;c.stamps=Math.min(c.stamps+1,SET.loyalty_target);c.voucher_available=c.stamps>=SET.loyalty_target;
+        if(R()<.4)d.reviews.push({review_id:'RV-'+String(d.reviews.length+1).padStart(3,'0'),rental_id:r.rental_id,wa_number:c.wa_number,car_id:car.car_id,rating:3+Math.floor(R()*3),comment:COMMENTS[Math.floor(R()*COMMENTS.length)],date:addDays(ret,1)});
+      }
+      d.rentals.push(r);
+      cur=addDays(ret,1+Math.floor(R()*6));
+    }
+  });
+  const od=d.rentals.find(x=>x.status==='On Rent'&&diff(x.pickup_date,t)>=2);
+  if(od){od.return_date=addDays(t,-1);od.days=diff(od.pickup_date,od.return_date);const q=calc(d.cars.find(c=>c.car_id===od.car_id),od.days,od.with_driver,od.addons,null,d);Object.assign(od,{car_price:q.car_price,addon_price:q.addon_price,discount:q.discount,total_price:q.total_price})}
+  d.rentals.sort((a,b)=>a.pickup_date<b.pickup_date?-1:1);
+  return d;
+}
+const KEY='lancarjaya-g7-v1';
+function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);return}}catch(e){}db=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+
+/* ---------- business rules (the "server") ---------- */
+const carOf=id=>db.cars.find(c=>c.car_id===id);
+const custOf=wa=>db.customers.find(c=>c.wa_number===wa);
+function checkDates(p,r){
+  if(!p||!r)throw Error('Choose a pickup date and a return date.');
+  const t=today();
+  if(p<=t)throw Error('Pickup must be from tomorrow onwards.');
+  if(diff(t,p)>SET.booking_window_days)throw Error('Pickup can be at most 30 days ahead.');
+  if(r<=p)throw Error('The return date must be after the pickup date.');
+  const n=diff(p,r);if(n>SET.max_days)throw Error('A rental lasts at most 14 days.');
+  return n;
+}
+const busy=(car,p,r,ex)=>db.rentals.some(x=>x.car_id===car&&x.rental_id!==ex&&ACTIVE.includes(x.status)&&isOverlap(p,r,x.pickup_date,x.return_date));
+function driversFree(p,r){for(let d=p;d<=r;d=addDays(d,1)){const n=db.rentals.filter(x=>x.with_driver&&!x.driver_wait&&ACTIVE.includes(x.status)&&x.pickup_date<=d&&d<=x.return_date).length;if(n>=SET.drivers_count)return false}return true}
+const driverBusy=(id,p,r,ex,list=db.rentals)=>list.some(x=>x.driver_id===id&&x.rental_id!==ex&&ACTIVE.includes(x.status)&&isOverlap(p,r,x.pickup_date,x.return_date));
+function calc(car,n,wd,addons,wa,d=db){
+  const car_price=n*car.price_per_day,lines=[];let addon_price=0;const pending_addons=[];
+  if(wd){const fee=200000*n;lines.push({name:'Driver ('+n+' day'+(n>1?'s':'')+')',amount:fee});addon_price+=fee}
+  if(addons.includes('A02'))pending_addons.push('Child car seat');
+  if(addons.includes('A03'))pending_addons.push('Cikarang delivery and pickup');
+  const longD=n>=SET.long_rent_days?Math.round(car_price*SET.long_rent_discount/100):0;
+  const c=wa?d.customers.find(x=>x.wa_number===wa):null,vouch=c&&c.voucher_available?Math.round(car_price*SET.loyalty_discount/100):0;
+  const discount=Math.max(longD,vouch),voucher_used=vouch>longD&&vouch>0;
+  return{days:n,car_price,addon_price,addon_lines:lines,pending_addons,pricing_review_required:pending_addons.length>0,discount,discount_type:!discount?'':voucher_used?'Loyalty voucher (15% of car price)':'7-day discount (10% of car price)',voucher_used,total_price:car_price+addon_price-discount};
+}
+function lateFee(r,actual,car=carOf(r.car_id)){
+  if(!actual||!car)return 0;
+  const planned=new Date(r.return_date+'T'+r.pickup_time+':00+07:00');
+  const raw=String(actual).replace(' ','T');
+  const act=actual instanceof Date?actual:new Date(raw.length===16?raw+':00+07:00':raw);
+  const ms=act-planned;if(!(ms>0))return 0;
+  const h=Math.floor(ms/36e5);if(h<1)return 0;
+  return h>4?car.price_per_day:Math.round(car.price_per_day*SET.late_fee_percent/100*h);
+}
+function normWa(w){w=String(w||'').replace(/[\s-]/g,'');if(!w)throw Error('Enter a WhatsApp number.');if(!/^\d+$/.test(w))throw Error('The WhatsApp number must contain digits only.');if(w.startsWith('0'))w='62'+w.slice(1);if(w.length<10||w.length>14)throw Error('The WhatsApp number must have 10–14 digits.');return w}
+const avgOf=list=>list.length?list.reduce((s,x)=>s+x.rating,0)/list.length:0;
+const needPin=d=>{if(String(d.pin)!==SET.admin_pin)throw Error('Wrong PIN.')};
+const withCar=r=>({...r,model:carOf(r.car_id).model,plate_no:carOf(r.car_id).plate_no});
+
+const H={
+  getSettings:()=>{const{admin_pin,...pub}=SET;return pub},
+  getCars:()=>db.cars.filter(c=>c.status==='Active').map(c=>{const rv=db.reviews.filter(x=>x.car_id===c.car_id);return{...c,rating:avgOf(rv),reviews:rv.length}}),
+  getAddons:()=>ADDONS,
+  getAvailability:d=>{const n=checkDates(d.pickup_date,d.return_date),wd=d.with_driver===true||d.with_driver==='true';
+    const free=DRIVERS.filter(x=>x.is_active!==false&&!driverBusy(x.driver_id,d.pickup_date,d.return_date));
+    const slots=driversFree(d.pickup_date,d.return_date);let effective=d.driver_pref||'Any',fallback=false,wait=false;
+    if(wd){if(!slots)wait=true;else if(effective==='Female'&&!free.some(x=>x.gender==='Female')){if(free.some(x=>x.gender==='Male')){effective='Male';fallback=true}else wait=true}else if(effective==='Male'&&!free.some(x=>x.gender==='Male'))wait=true;else if(effective==='Any'&&!free.length)wait=true}
+    return{days:n,driver_full:wd&&wait,effective_driver_pref:effective,preference_fallback:fallback,driver_message:fallback?'No female driver is available for these dates; the preference has automatically switched to male.':(wd&&wait?'No suitable driver is currently available. The request can remain Pending until the company confirms availability.':''),cars:H.getCars().filter(c=>(wd||!c.driver_only)&&!busy(c.car_id,d.pickup_date,d.return_date))}},
+  getQuote:d=>{const n=checkDates(d.pickup_date,d.return_date),car=carOf(d.car_id);if(!car)throw Error('Unknown car.');const wd=!!d.with_driver;if(car.driver_only&&!wd)throw Error('The Hiace (C08) can only be rented with a driver.');let wa=null;try{wa=d.wa_number?normWa(d.wa_number):null}catch(e){}return calc(car,n,wd,d.addons||[],wa)},
+  createRental:d=>{
+    if(!String(d.customer_name||'').trim())throw Error('Enter your name.');
+    const wa=normWa(d.wa_number),n=checkDates(d.pickup_date,d.return_date),car=carOf(d.car_id),wd=!!d.with_driver;
+    if(!car||car.status!=='Active')throw Error('This car cannot be booked right now.');
+    if(car.driver_only&&!wd)throw Error('The Hiace (C08) can only be rented with a driver.');
+    if(d.pickup_time<SET.open_time||d.pickup_time>SET.close_time)throw Error('Pickup time must be between 07:00 and 21:00.');
+    if(!wd&&!d.docs_ack)throw Error('Self-drive needs your KTP and SIM A at pickup: tick the box.');
+    if((d.addons||[]).includes('A03')&&!String(d.delivery_address||'').trim())throw Error('Enter the delivery address.');
+    if(busy(car.car_id,d.pickup_date,d.return_date))throw Error('Sorry, someone just booked this car for those dates.');
+    const requested=['Any','Female','Male'].includes(d.driver_pref)?d.driver_pref:'Any';
+    const free=DRIVERS.filter(x=>x.is_active!==false&&!driverBusy(x.driver_id,d.pickup_date,d.return_date));
+    const slots=driversFree(d.pickup_date,d.return_date);let pref=requested,wait=wd&&!slots,fallback=false;
+    if(wd&&!wait&&pref==='Female'&&!free.some(x=>x.gender==='Female')){if(free.some(x=>x.gender==='Male')){pref='Male';fallback=true}else wait=true}
+    if(wd&&!wait&&pref==='Male'&&!free.some(x=>x.gender==='Male'))wait=true;
+    if(wd&&!wait&&pref==='Any'&&!free.length)wait=true;
+    let c=custOf(wa);if(!c){c={wa_number:wa,name:d.customer_name.trim(),total_rentals:0,stamps:0,voucher_available:false,joined_date:today()};db.customers.push(c)}
+    const selected=(d.addons||[]).filter(x=>['A02','A03'].includes(x));
+    const q=calc(car,n,wd,selected,wa);
+    if(q.voucher_used){c.voucher_available=false;c.stamps=0}
+    const r={rental_id:'RN-'+today().replace(/-/g,'')+'-'+String(++db.seq).padStart(3,'0'),created_at:today(),car_id:car.car_id,pickup_date:d.pickup_date,return_date:d.return_date,pickup_time:d.pickup_time,days:n,with_driver:wd,addons:selected,delivery_address:String(d.delivery_address||'').trim(),customer_name:d.customer_name.trim(),wa_number:wa,car_price:q.car_price,addon_price:q.addon_price,manual_addon_fee:0,discount:q.discount,total_price:q.total_price,voucher_used:q.voucher_used,driver_pref:wd?pref:'',driver_pref_requested:wd?requested:'',driver_id:'',driver_wait:wait,status:'Pending',docs_checked:false,odometer_out:'',odometer_in:'',actual_return:'',late_fee:0,pricing_review_required:q.pricing_review_required,late_fee_review_required:false,notes:''};
+    db.rentals.push(r);return {...withCar(r),preference_fallback:fallback,driver_message:fallback?'Female preference was automatically switched to Male because no female driver is available for these dates.':(wait?'No suitable driver is currently available; company confirmation is required.':'') ,quote:q}},
+  getLoyalty:d=>{const wa=normWa(d.wa_number),c=custOf(wa);if(!c)return{found:false,wa_number:wa};
+    const history=db.rentals.filter(r=>r.wa_number===wa).sort((a,b)=>a.pickup_date<b.pickup_date?1:-1).map(r=>({rental_id:r.rental_id,car_id:r.car_id,model:carOf(r.car_id).model,pickup_date:r.pickup_date,return_date:r.return_date,days:r.days,total_price:r.total_price,late_fee:r.late_fee||0,status:r.status,has_review:db.reviews.some(v=>v.rental_id===r.rental_id)}));
+    return{found:true,...c,history}},
+  createReview:d=>{const r=db.rentals.find(x=>x.rental_id===d.rental_id);if(!r)throw Error('Rental not found.');if(r.wa_number!==normWa(d.wa_number))throw Error('This rental belongs to another number.');if(r.status!=='Completed')throw Error('Reviews are only for completed rentals.');if(db.reviews.some(v=>v.rental_id===r.rental_id))throw Error('This rental already has a review.');
+    const rating=Number(d.rating);if(!(rating>=1&&rating<=5&&Number.isInteger(rating)))throw Error('Choose 1 to 5 stars.');const comment=String(d.comment||'').trim();if(comment.length>200)throw Error('Keep the comment under 200 characters.');
+    const v={review_id:'RV-'+String(db.reviews.length+1).padStart(3,'0'),rental_id:r.rental_id,wa_number:r.wa_number,car_id:r.car_id,rating,comment,date:today()};db.reviews.push(v);return v},
+  getLatestReviews:()=>({avg:avgOf(db.reviews),count:db.reviews.length,latest:db.reviews.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,3).map(v=>({rating:v.rating,comment:v.comment,date:v.date,name:first((db.rentals.find(r=>r.rental_id===v.rental_id)||{}).customer_name),model:carOf(v.car_id).model}))}),
+  adminLogin:d=>{needPin(d);return true},
+  getAdminRentals:d=>{needPin(d);return db.rentals.map(withCar)},
+  getAllCars:d=>{needPin(d);return db.cars},
+  setCarStatus:d=>{needPin(d);const c=carOf(d.car_id);c.status=d.status==='Maintenance'?'Maintenance':'Active';return c},
+  updateStatus:d=>{needPin(d);const r=db.rentals.find(x=>x.rental_id===d.rental_id);if(!r)throw Error('Rental not found.');
+    const ok={Pending:['Confirmed','Cancelled'],Confirmed:['On Rent','Cancelled'],'On Rent':['Completed']};
+    if(!(ok[r.status]||[]).includes(d.status))throw Error(`Cannot change ${r.status} to ${d.status}.`);
+    if(d.status==='Confirmed'&&r.pricing_review_required)throw Error('Review and save the final add-on amount before confirming this rental.');if(d.status==='Confirmed'&&r.with_driver&&(!r.driver_id||r.driver_wait))throw Error('Assign an available driver before confirming a with-driver rental.');
+    const c=custOf(r.wa_number);let reward=false;
+    if(d.status==='On Rent'){if(!d.docs_checked)throw Error('Tick “documents checked” first.');const o=Number(d.odometer_out);if(!(o>0))throw Error('Enter the odometer reading at pickup.');r.docs_checked=true;r.odometer_out=o}
+    if(d.status==='Completed'){const o=Number(d.odometer_in);if(!(o>Number(r.odometer_out)))throw Error('Odometer at return must be higher than at pickup ('+r.odometer_out+').');if(!d.actual_return)throw Error('Enter the actual return date and time.');
+      r.odometer_in=o;r.actual_return=d.actual_return;r.late_fee=lateFee(r,d.actual_return);r.late_fee_review_required=(Math.floor(Math.max(0,new Date(d.actual_return)-new Date(r.return_date+'T'+r.pickup_time+':00+07:00'))/36e5)>24);
+      if(c){c.total_rentals++;c.stamps=Math.min(c.stamps+1,SET.loyalty_target);if(c.stamps>=SET.loyalty_target&&!c.voucher_available){c.voucher_available=true;reward=true}}}
+    if(d.status==='Cancelled'&&r.voucher_used&&c){c.voucher_available=true;c.stamps=SET.loyalty_target}
+    r.status=d.status;return{rental:withCar(r),reward}},
+  getReport:d=>{needPin(d);const[y,m]=d.month.split('-').map(Number),dim=new Date(y,m,0).getDate(),f=d.month+'-01',l=d.month+'-'+pad(dim);
+    const inM=db.rentals.filter(r=>r.pickup_date>=f&&r.pickup_date<=l),done=inM.filter(r=>r.status==='Completed');
+    const daily=Array(dim).fill(0);done.forEach(r=>{daily[Number(r.pickup_date.slice(8))-1]+=r.total_price+r.late_fee});
+    const cars=db.cars.map(c=>{let days=0;db.rentals.filter(r=>r.car_id===c.car_id&&['Completed','On Rent','Confirmed'].includes(r.status)).forEach(r=>{for(let x=r.pickup_date;x<r.return_date;x=addDays(x,1))if(x>=f&&x<=l)days++});
+      const mine=inM.filter(r=>r.car_id===c.car_id&&r.status!=='Cancelled');
+      const km=mine.filter(r=>r.status==='Completed').reduce((s,r)=>s+(Number(r.odometer_in)-Number(r.odometer_out)||0),0);
+      return{car_id:c.car_id,model:c.model,km,rentals:mine.length,days,utilization:days/dim,income:mine.filter(r=>r.status==='Completed').reduce((s,r)=>s+r.total_price+r.late_fee,0),rating:avgOf(db.reviews.filter(v=>v.car_id===c.car_id))}});
+    return{month:d.month,dim,daily,total_income:daily.reduce((a,b)=>a+b,0),completed:done.length,avg_days:done.length?done.reduce((s,r)=>s+r.days,0)/done.length:0,cancel_rate:inM.length?inM.filter(r=>r.status==='Cancelled').length/inM.length:0,utilization:cars.reduce((s,c)=>s+c.utilization,0)/cars.length,km:cars.reduce((s,c)=>s+c.km,0),cars,rows:inM.map(withCar)}},
+  getDrivers:d=>{needPin(d);return DRIVERS.map(x=>({driver_id:x.driver_id||x.id,name:x.name,gender:x.gender,is_active:x.is_active!==false,notes:''}))},
+  assignDriver:d=>{needPin(d);const r=db.rentals.find(x=>x.rental_id===d.rental_id);if(!r)throw Error('Rental not found.');if(!r.with_driver)throw Error('This is a self-drive rental.');if(!ACTIVE.includes(r.status))throw Error('Drivers can only be assigned to Pending, Confirmed or On Rent rentals.');
+    if(!driversFree(r.pickup_date,r.return_date,r.rental_id))throw Error('The maximum of two overlapping with-driver rentals is already reserved for these dates.');
+    const pref=r.driver_pref==='Female'&&!DRIVERS.some(x=>x.gender==='Female'&&!driverBusy(x.driver_id||x.id,r.pickup_date,r.return_date,r.rental_id))&&DRIVERS.some(x=>x.gender==='Male'&&!driverBusy(x.driver_id||x.id,r.pickup_date,r.return_date,r.rental_id))?'Male':(r.driver_pref||'Any');
+    const dr=DRIVERS.find(x=>(x.driver_id||x.id)===d.driver_id);if(!dr||dr.is_active===false)throw Error('Choose an active driver.');const id=dr.driver_id||dr.id;
+    if((pref==='Female'&&dr.gender!=='Female')||(pref==='Male'&&dr.gender!=='Male'))throw Error('The driver does not match the effective gender preference.');
+    if(driverBusy(id,r.pickup_date,r.return_date,r.rental_id))throw Error(dr.name+' already drives another rental on these dates.');
+    r.driver_id=id;r.driver_wait=false;r.driver_pref=pref;const note=pref!==r.driver_pref_requested&&r.driver_pref_requested==='Female'?'No female driver is available; the preference was automatically switched to male under BR-10.':'';return{rental:withCar(r),note}},
+  setFinalAddonPrice:d=>{needPin(d);const r=db.rentals.find(x=>x.rental_id===d.rental_id);if(!r)throw Error('Rental not found.');if(!r.pricing_review_required)throw Error('This rental does not require add-on price review.');if(!['Pending','Confirmed'].includes(r.status))throw Error('Final add-on pricing can only be reviewed before pickup.');const amount=Number(d.amount);if(!Number.isFinite(amount)||amount<0||!Number.isInteger(amount))throw Error('Enter a valid non-negative whole-rupiah amount.');r.manual_addon_fee=amount;r.addon_price=(r.with_driver?200000*r.days:0)+amount;r.total_price=r.car_price+r.addon_price-r.discount;r.pricing_review_required=false;return withCar(r)},
+  resetDemo:d=>{needPin(d);db=seed();return true}
+};
+function mock(action,data){return new Promise(res=>setTimeout(()=>{let out;try{if(!H[action])throw Error('Unknown action '+action);out={ok:true,data:H[action](data||{}),message:''}}catch(e){out={ok:false,data:null,message:e.message}}save();res(JSON.parse(JSON.stringify(out)))},180))}
+
+/* Production mode runs inside Apps Script HTMLService and uses google.script.run.
+   Opening the downloaded HTML directly keeps the original browser demo fallback. */
+const IS_GAS=!!(window.google&&google.script&&google.script.run);
+function gasCall(action,data={}){return new Promise(resolve=>{
+  google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>resolve({ok:false,data:null,message:err&&err.message?err.message:String(err)})).apiBridge(action,data);
+})}
+async function apiGet(action,params={}){return IS_GAS?gasCall(action,params):mock(action,params)}
+async function apiPost(action,data={}){return IS_GAS?gasCall(action,data):mock(action,data)}
+
+/* ---------- UI shared ---------- */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+function openModal(html){$('#modal-box').innerHTML=html;$('#modal').hidden=false;const f=$('#modal-box').querySelector('input,textarea,button');f&&f.focus()}
+function closeModal(){$('#modal').hidden=true}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+const badge=s=>`<span class="badge b-${s.replace(' ','')}">${esc(s)}</span>`;
+const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+const waLink=(num,msg)=>`https://wa.me/${encodeURIComponent(num)}?text=${encodeURIComponent(msg)}`;
+const tomorrow=()=>addDays(today(),1);
+
+/* ---------- HOME ---------- */
+$('#scene').innerHTML=`<svg viewBox="0 0 560 300"><rect x="0" y="236" width="560" height="64" fill="#1a1c20"/><path d="M0 268H560" stroke="#f3f1ea" stroke-width="5" stroke-dasharray="38 26"/><rect x="420" y="40" width="10" height="160" fill="#8b8e94"/><rect x="330" y="40" width="194" height="76" rx="10" fill="#f3f1ea"/><text x="427" y="72" text-anchor="middle" font-family="Archivo,Arial" font-weight="800" font-size="22" fill="#c41e33">LANCAR JAYA</text><text x="427" y="99" text-anchor="middle" font-family="Archivo,Arial" font-weight="600" font-size="15" fill="#25282d">RENT CAR · 07–21</text><g transform="translate(30,96) scale(1.32)">${carSvg('MPV','#c41e33').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg>`;
+function setQsLimits(){const p=$('#qs-p'),r=$('#qs-r');p.min=tomorrow();p.max=addDays(today(),30);if(!p.value)p.value=addDays(today(),3);r.min=addDays(p.value,1);r.max=addDays(p.value,14);if(!r.value||r.value<=p.value)r.value=addDays(p.value,2)}
+$('#qs-p').addEventListener('change',()=>{$('#qs-r').value='';setQsLimits()});
+$('#qs').addEventListener('submit',async e=>{e.preventDefault();const wd=document.querySelector('[name=qs-t]:checked').value==='driver';
+  Object.assign(rs,{step:1,pickup_date:$('#qs-p').value,return_date:$('#qs-r').value,wd,car_id:null,quote:null,result:null,msg:'',pref:'Any',prefRequested:'Any',prefFallback:false});
+  location.hash='#rent';await goStep2()});
+async function renderHome(){
+  const[c,v]=await Promise.all([apiGet('getCars'),apiGet('getLatestReviews')]);
+  const n=c.ok?c.data.length:0,rv=v.ok?v.data:{avg:0,count:0,latest:[]};
+  $('#facts').innerHTML=[[n+' cars','City cars, MPVs and a 15-seat van'],['07:00–21:00','Pickup and return, every day'],['1–14 days','Self-drive or with driver (maximum 2 overlapping rentals)'],[rv.avg.toFixed(1)+' / 5','Average of '+rv.count+' reviews']].map(([b,t])=>`<div class="card"><b>${esc(b)}</b><span class="muted small">${esc(t)}</span></div>`).join('');
+  $('#avg-line').textContent='Average rating '+rv.avg.toFixed(1)+' from '+rv.count+' reviews';
+  $('#latest').innerHTML=rv.latest.length?rv.latest.map(x=>`<div class="card"><div class="stars" aria-label="${x.rating} of 5 stars">${stars(x.rating)}</div><p style="margin:8px 0">${esc(x.comment||'(no comment)')}</p><span class="muted small">${esc(x.name)} · ${esc(x.model)} · ${esc(shortDate(x.date))}</span></div>`).join(''):'<p class="muted">No reviews yet.</p>';
+}
+
+/* ---------- FLEET ---------- */
+let fleet=[],cmp=[];
+async function renderFleet(){const box=$('#cars');box.innerHTML='<p class="muted">Loading cars…</p>';const r=await apiGet('getCars');
+  if(!r.ok){box.innerHTML=`<div class="card"><p class="err">Could not load the cars: ${esc(r.message)}</p><button class="btn" id="retry">Try again</button></div>`;$('#retry').onclick=renderFleet;return}
+  fleet=r.data;drawFleet()}
+function drawFleet(){const q=$('#f-q').value.trim().toLowerCase(),ty=$('#f-type').value,tr=$('#f-tr').value,se=$('#f-seats').value;
+  const list=fleet.filter(c=>(!q||(c.model+' '+c.car_id).toLowerCase().includes(q))&&(!ty||c.type===ty)&&(!tr||c.transmission===tr)&&(!se||String(c.seats)===se));
+  $('#cars').innerHTML=list.length?list.map(c=>`<article class="card car"><div class="pic">${carSvg(c.type,c.color,c.model)}</div><span class="muted small">${esc(c.car_id)} · ${esc(c.type)}</span><h3>${esc(c.model)}</h3><div class="spec"><span>${c.seats} seats</span><span>${esc(c.transmission)}</span>${c.driver_only?'<span>With driver only</span>':''}</div><label class="chk small" style="margin:2px 0"><input type="checkbox" data-cmp="${esc(c.car_id)}" ${cmp.includes(c.car_id)?'checked':''}><span>Compare</span></label><div class="price">${rp(c.price_per_day)}<span> / day</span></div><span class="small muted">${c.reviews?`<span class="stars" style="font-size:14px">★</span> ${c.rating.toFixed(1)} (${c.reviews} reviews)`:'No reviews yet'}</span><button class="btn" data-rent="${esc(c.car_id)}">Rent this car</button></article>`).join(''):'<p class="muted">No car matches these filters.</p>'}
+['#f-q','#f-type','#f-tr','#f-seats'].forEach(s=>$(s).addEventListener('input',drawFleet));
+$('#cars').addEventListener('click',e=>{const b=e.target.closest('[data-rent]');if(!b)return;const car=fleet.find(c=>c.car_id===b.dataset.rent);Object.assign(rs,{step:1,car_id:car.car_id,wd:car.driver_only?true:rs.wd,quote:null,result:null,msg:'Selected: '+car.model+'. Choose your dates.'});location.hash='#rent';drawRent()});
+
+/* ---------- RENT ---------- */
+const rs={pref:'Any',prefRequested:'Any',prefFallback:false,driverMessage:'',t0:0,elapsed:0,step:1,pickup_date:'',return_date:'',pickup_time:'09:00',wd:false,car_id:null,addons:[],method:'office',address:'',name:'',wa:'',docs:false,cars:[],quote:null,result:null,msg:'',busy:false};
+const STEP_NAMES=['Dates','Car','Add-ons','Your details','Confirm'];
+function drawSteps(){$('#steps').innerHTML=STEP_NAMES.map((n,i)=>`<li data-n="${i+1}" class="${i+1===rs.step?'on':i+1<rs.step?'done':''}" ${i+1===rs.step?'aria-current="step"':''}>${i+1}. ${n}</li>`).join('')}
+function navBtns(back,next,nextLabel='Next'){return `<div class="nav-btns">${back?'<button class="btn ghost" data-act="back">Back</button>':'<span></span>'}${next?`<button class="btn red" data-act="next">${nextLabel}</button>`:''}</div>`}
+const msgLine=()=>`<p class="err" id="rent-err">${esc(rs.msg)}</p>`;
+function drawRent(){drawSteps();const p=$('#pane');
+  if(rs.result){const r=rs.result,msg=`Hello Lancar Jaya, I just booked ${r.rental_id}.\nCar: ${r.model} (${r.car_id})\nPickup: ${longDate(r.pickup_date)} ${r.pickup_time}\nReturn: ${longDate(r.return_date)}\n${r.with_driver?'With driver'+(r.driver_pref&&r.driver_pref!=='Any'?', prefer a '+r.driver_pref.toLowerCase()+' driver':''):'Self-drive'}\nTotal: ${rp(r.total_price)}\nName: ${r.customer_name}`;
+    p.innerHTML=`<div class="card success"><p class="muted" style="margin:0">Booking saved with status Pending</p><div class="code">${esc(r.rental_id)}</div><p>${esc(r.model)}, ${esc(longDate(r.pickup_date))} to ${esc(longDate(r.return_date))}. ${r.pricing_review_required?'Estimated total '+rp(r.total_price)+' before pending add-on fees.':'Total '+rp(r.total_price)+', paid at pickup.'}</p>${r.driver_wait?'<p><b>Waiting for company confirmation:</b> no suitable driver is currently available. The rental remains Pending until the company confirms availability and assigns a driver.</p>':r.with_driver?'<p class="small">The Admin assigns the actual driver'+(r.driver_pref&&r.driver_pref!=='Any'?' (effective preference: '+esc(r.driver_pref.toLowerCase())+')':'')+'.</p>':''}${r.preference_fallback?'<p class="small"><b>BR-10:</b> the female preference was automatically switched to male because no female driver was available.</p>':''}${r.pricing_review_required?'<p class="small"><b>Price review:</b> Admin will confirm the child seat/delivery amount before this request can be Confirmed.</p>':''}${rs.elapsed?`<p class="small muted">Booked in ${Math.floor(rs.elapsed/60000)}:${pad(Math.floor(rs.elapsed/1000)%60)} (success metric M3: within 3 minutes).</p>`:''}<div class="row">${SET.admin_wa?`<a class="btn red" href="${waLink(SET.admin_wa,msg)}" target="_blank" rel="noopener">Send to Admin WhatsApp</a>`:'<span class="muted small">Admin WhatsApp has not been configured yet.</span>'}<button class="btn ghost" data-act="new">Start a new rental</button></div></div>`;return}
+  if(rs.step===1){setLim();const n=rs.pickup_date&&rs.return_date&&rs.return_date>rs.pickup_date?diff(rs.pickup_date,rs.return_date):0;
+    const times=[];for(let h=7;h<=21;h++){times.push(pad(h)+':00');if(h<21)times.push(pad(h)+':30')}
+    p.innerHTML=`<div class="card"><div class="two"><div><label for="r-p">Pickup date</label><input type="date" id="r-p" value="${esc(rs.pickup_date)}" min="${tomorrow()}" max="${addDays(today(),30)}"></div><div><label for="r-r">Return date</label><input type="date" id="r-r" value="${esc(rs.return_date)}" min="${rs.pickup_date?addDays(rs.pickup_date,1):tomorrow()}" max="${rs.pickup_date?addDays(rs.pickup_date,14):''}"></div>
+      <div><label for="r-t">Pickup time</label><select id="r-t">${times.map(t=>`<option ${t===rs.pickup_time?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Length</label><p style="margin:10px 0 0;font-weight:800;font-size:20px" id="r-n">${n?n+' day'+(n>1?'s':''):'–'}</p></div></div>
+      <label style="margin-top:16px">Rental type</label><div class="seg"><label><input type="radio" name="r-wd" value="0" ${rs.wd?'':'checked'}>Self-drive</label><label><input type="radio" name="r-wd" value="1" ${rs.wd?'checked':''}>With driver (+Rp200.000 / day)</label></div>
+      ${rs.wd?`<div style="margin-top:14px;max-width:340px"><label for="r-g">Preferred driver gender</label><select id="r-g">${['Any','Female','Male'].map(x=>`<option value="${x}" ${rs.pref===x?'selected':''}>${x==='Any'?'No preference':x}</option>`).join('')}</select><p class="muted small" style="margin:4px 0 0">You choose a preference only. The Admin assigns the driver.</p></div>`:''}
+      <p class="muted small">Pickup from tomorrow up to 30 days ahead. A rental lasts 1–14 consecutive 24-hour periods. Rentals of at least 7 days receive 10% off the vehicle subtotal.</p></div>${msgLine()}${navBtns(false,true,'See free cars')}`;
+    $('#r-p').onchange=e=>{rs.pickup_date=e.target.value;if(rs.return_date<=rs.pickup_date)rs.return_date=addDays(rs.pickup_date,2);rs.msg='';drawRent()};
+    $('#r-r').onchange=e=>{rs.return_date=e.target.value;rs.msg='';drawRent()};
+    $('#r-t').onchange=e=>rs.pickup_time=e.target.value;
+    p.querySelectorAll('[name=r-wd]').forEach(x=>x.onchange=()=>{rs.wd=x.value==='1';if(!rs.wd){rs.pref='Any';rs.prefRequested='Any';rs.prefFallback=false}drawRent()});const g=$('#r-g');if(g)g.onchange=()=>{rs.pref=g.value;rs.prefRequested=g.value;rs.prefFallback=false};return}
+  if(rs.step===2){const sel=rs.car_id&&!rs.cars.some(c=>c.car_id===rs.car_id)?rs.car_id:null;
+    p.innerHTML=`<p class="muted" style="margin-top:0">${esc(longDate(rs.pickup_date))} to ${esc(longDate(rs.return_date))} · ${rs.wd?'with driver':'self-drive'} · ${rs.cars.length} free car${rs.cars.length===1?'':'s'}</p>
+      ${rs.prefFallback?'<div class="card" style="margin-bottom:12px"><p style="margin:0"><b>BR-10 preference update:</b> no female driver is available for these dates, so the preference has automatically changed to male. The Admin still assigns the actual driver.</p></div>':''}
+      ${rs.driverFull?'<div class="card" style="margin-bottom:12px"><p style="margin:0"><b>No suitable driver is currently available.</b> The request remains Pending and cannot be Confirmed until the company confirms availability and assigns a driver.</p></div>':''}
+      ${sel?`<p class="err">${esc(carOf(sel).model)} is not free for these dates. Other ${esc(carOf(sel).type)} options are listed first.</p>`:''}
+      <div class="pick" role="radiogroup" aria-label="Free cars">${rs.cars.slice().sort((a,b)=>sel?((b.type===carOf(sel).type)-(a.type===carOf(sel).type)):0).map(c=>`<label class="opt"><input type="radio" name="r-car" value="${esc(c.car_id)}" ${c.car_id===rs.car_id?'checked':''}>${carSvg(c.type,c.color,c.model)}<b>${esc(c.model)}</b><br><span class="small muted">${c.seats} seats · ${esc(c.transmission)}</span><br><b>${rp(c.price_per_day)}</b> <span class="small muted">/ day · ${rp(c.price_per_day*diff(rs.pickup_date,rs.return_date))} total</span></label>`).join('')}</div>
+      ${!rs.cars.length?'<div class="card"><p>No car is free for these dates. Try moving your dates by a day.</p></div>':''}${msgLine()}${navBtns(true,rs.cars.length>0)}`;
+    p.querySelectorAll('[name=r-car]').forEach(x=>x.onchange=()=>{rs.car_id=x.value;rs.msg=''});return}
+  if(rs.step===3){p.innerHTML=`<div class="card">${rs.wd?`<p style="margin-top:0"><b>Driver:</b> ${rp(200000)} per 24-hour rental day. The driver is assigned by the Admin; fuel is paid by the customer.</p>`:''}
+      <label class="chk"><input type="checkbox" id="a-seat" ${rs.addons.includes('A02')?'checked':''}><span>Request child car seat · listed price ${rp(50000)}; final billing basis and amount must be confirmed by Admin.</span></label>
+      <label style="margin-top:14px">Vehicle handover</label><div class="seg"><label><input type="radio" name="a-m" value="office" ${rs.method==='office'?'checked':''}>Pick up at the office</label><label><input type="radio" name="a-m" value="delivery" ${rs.method==='delivery'?'checked':''}>Request Cikarang delivery · listed price ${rp(75000)}; Admin confirms final amount</label></div>
+      <div id="a-addr" ${rs.method==='delivery'?'':'hidden'} style="margin-top:12px"><label for="a-ad">Delivery address</label><textarea id="a-ad" maxlength="200">${esc(rs.address)}</textarea></div><p class="small muted" style="margin-bottom:0">Child seat and delivery fees are not automatically included while their charging basis remains TBD. The Admin must confirm the final amount before confirming the rental. Extra driver hours are not a customer booking option and are separate from late fees.</p></div>${msgLine()}${navBtns(true,true)}`;
+    $('#a-seat').onchange=e=>{rs.addons=rs.addons.filter(a=>a!=='A02');if(e.target.checked)rs.addons.push('A02')};
+    p.querySelectorAll('[name=a-m]').forEach(x=>x.onchange=()=>{rs.method=x.value;$('#a-addr').hidden=rs.method!=='delivery'});
+    $('#a-ad').oninput=e=>rs.address=e.target.value;return}
+  if(rs.step===4){p.innerHTML=`<div class="card"><div class="two"><div><label for="c-n">Full name</label><input id="c-n" value="${esc(rs.name)}" autocomplete="name"></div><div><label for="c-w">WhatsApp number</label><input id="c-w" value="${esc(rs.wa)}" inputmode="numeric" placeholder="0812…" autocomplete="tel"><p class="small" id="c-wm" style="margin:4px 0 0"></p></div></div>
+      ${rs.wd?'':`<label class="chk"><input type="checkbox" id="c-d" ${rs.docs?'checked':''}><span>I will bring my KTP and SIM A at pickup. They are checked at the office and not stored.</span></label>`}</div>${msgLine()}${navBtns(true,true,'See price')}`;
+    const vw=()=>{const m=$('#c-wm');if(!rs.wa){m.textContent='';return}try{const w=normWa(rs.wa);m.textContent='Saved as '+w;m.style.color='var(--ok)'}catch(e){m.textContent=e.message;m.style.color='var(--red)'}};
+    $('#c-n').oninput=e=>rs.name=e.target.value;$('#c-w').oninput=e=>{rs.wa=e.target.value;vw()};vw();
+    const d=$('#c-d');if(d)d.onchange=()=>rs.docs=d.checked;return}
+  if(rs.step===5){const car=carOf(rs.car_id),q=rs.quote;
+    p.innerHTML=`<div class="card"><h3>${esc(car.model)} <span class="muted small">${esc(car.car_id)}</span></h3><p class="muted" style="margin:4px 0 12px">${esc(longDate(rs.pickup_date))}, ${esc(rs.pickup_time)} to ${esc(longDate(rs.return_date))} · ${rs.wd?'with driver (preference: '+(rs.pref==='Any'?'none':rs.pref.toLowerCase())+')':'self-drive'} · ${rs.method==='delivery'?'delivered':'office pickup'} · ${esc(rs.name)}</p>${rs.wd&&rs.driverFull?'<p class="small"><b>Note:</b> both drivers are busy on some of these days, so this request waits for company confirmation.</p>':''}
+      ${q?`<table class="sum"><tbody><tr><td>Vehicle, ${q.days} day${q.days>1?'s':''} × ${rp(car.price_per_day)}</td><td class="num">${rp(q.car_price)}</td></tr>${q.addon_lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${rp(x.amount)}</td></tr>`).join('')}${q.pending_addons&&q.pending_addons.length?q.pending_addons.map(n=>`<tr><td>${esc(n)} — Admin confirmation required</td><td class="num">TBD</td></tr>`).join(''):''}${q.discount?`<tr><td>${esc(q.discount_type)}</td><td class="num">−${rp(q.discount)}</td></tr>`:''}<tr class="total"><td>${q.pricing_review_required?'Estimated total before pending add-on fees':'Total, paid at pickup'}</td><td class="num">${rp(q.total_price)}</td></tr></tbody></table><p class="muted small">The 10% long-rental discount or eligible 15% voucher applies to the vehicle subtotal only; discounts do not stack. Late fees count completed whole hours: 10% of the daily vehicle rate per whole hour; after more than 4 hours, one full daily rate applies. If child seat or delivery is requested, Admin must enter the final amount before confirming the rental.</p>`:'<p class="muted">Calculating…</p>'}</div>
+      ${msgLine()}<div class="nav-btns"><button class="btn ghost" data-act="back">Back</button><button class="btn red" data-act="confirm" ${rs.busy||!q?'disabled':''}>${rs.busy?'Saving…':'Confirm rental'}</button></div>`}
+}
+function setLim(){if(!rs.pickup_date)rs.pickup_date=addDays(today(),3);if(!rs.return_date)rs.return_date=addDays(rs.pickup_date,2)}
+async function goStep2(){setLim();const car=rs.car_id?carOf(rs.car_id):null;if(car&&car.driver_only&&!rs.wd){rs.msg='The Hiace (C08) can only be rented with a driver.';rs.step=1;drawRent();return}
+  const requestedPref=rs.prefRequested||rs.pref;
+  const r=await apiGet('getAvailability',{pickup_date:rs.pickup_date,return_date:rs.return_date,with_driver:rs.wd,driver_pref:requestedPref});
+  if(!r.ok){rs.msg=r.message;rs.step=1;drawRent();return}
+  rs.cars=r.data.cars;rs.driverFull=r.data.driver_full;rs.prefFallback=!!r.data.preference_fallback;
+  if(rs.prefFallback)rs.pref=r.data.effective_driver_pref||'Male';
+  rs.driverMessage=r.data.driver_message||'';rs.msg='';rs.step=2;if(rs.car_id&&!rs.cars.some(c=>c.car_id===rs.car_id)){}drawRent()}
+$('#pane').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='new'){Object.assign(rs,{t0:Date.now(),elapsed:0,step:1,car_id:null,addons:[],method:'office',address:'',docs:false,quote:null,result:null,msg:'',pref:'Any',prefRequested:'Any',prefFallback:false,driverFull:false});drawRent();return}
+  if(a==='back'){rs.step--;rs.msg='';drawRent();return}
+  if(a==='next'){
+    if(rs.step===1){await goStep2();return}
+    if(rs.step===2){if(!rs.car_id||!rs.cars.some(c=>c.car_id===rs.car_id)){rs.msg='Choose one of the free cars.';drawRent();return}rs.step=3;rs.msg='';drawRent();return}
+    if(rs.step===3){if(rs.method==='delivery'&&!rs.address.trim()){rs.msg='Enter the delivery address.';drawRent();return}rs.step=4;rs.msg='';drawRent();return}
+    if(rs.step===4){if(!rs.name.trim()){rs.msg='Enter your name.';drawRent();return}try{normWa(rs.wa)}catch(err){rs.msg=err.message;drawRent();return}if(!rs.wd&&!rs.docs){rs.msg='Self-drive needs your KTP and SIM A at pickup: tick the box.';drawRent();return}
+      rs.step=5;rs.msg='';rs.quote=null;drawRent();const q=await apiGet('getQuote',payload());if(q.ok)rs.quote=q.data;else rs.msg=q.message;drawRent();return}}
+  if(a==='confirm'){if(rs.busy)return;rs.busy=true;drawRent();const r=await apiPost('createRental',payload());rs.busy=false;
+    if(r.ok){rs.result=r.data;rs.elapsed=Date.now()-(rs.t0||Date.now());toast('Rental '+r.data.rental_id+' saved');drawRent();return}
+    if(/just booked|drivers/.test(r.message)){await goStep2();rs.msg=r.message+' Here is a fresh list.';drawRent();return}
+    rs.msg=r.message;drawRent()}
+});
+const payload=()=>({car_id:rs.car_id,pickup_date:rs.pickup_date,return_date:rs.return_date,pickup_time:rs.pickup_time,with_driver:rs.wd,addons:rs.addons.concat(rs.method==='delivery'?['A03']:[]),delivery_address:rs.method==='delivery'?rs.address:'',customer_name:rs.name,wa_number:rs.wa,docs_ack:rs.docs,driver_pref:rs.wd?(rs.prefRequested||rs.pref):'Any'});
+
+/* ---------- MY RENTALS ---------- */
+let myWa='';
+async function checkMy(){$('#my-err').textContent='';const r=await apiGet('getLoyalty',{wa_number:$('#my-wa').value});
+  if(!r.ok){$('#my-err').textContent=r.message;$('#my-out').innerHTML='';return}
+  const d=r.data;myWa=d.wa_number;
+  if(!d.found){$('#my-out').innerHTML=`<div class="card"><p>No rentals yet for ${esc(d.wa_number)}. Your completed rentals earn loyalty stamps; five completed rentals unlock a 15% voucher.</p></div>`;return}
+  const left=SET.loyalty_target-d.stamps;
+  $('#my-out').innerHTML=`<div class="card" style="margin-bottom:16px"><h3>${esc(d.name)} · ${esc(d.wa_number)}</h3><div class="stampcard" aria-label="${d.stamps} of 5 stamps">${Array.from({length:5},(_,i)=>`<div class="stamp ${i<d.stamps?'on':''}">${i<d.stamps?carSvg('City car','#c41e33','stamp'):''}</div>`).join('')}</div>
+    ${d.voucher_available?`<div class="voucher">You have a 15% voucher. It is applied to the car price of your next rental automatically.</div>`:`<p style="margin:0"><b>${left} more completed rental${left===1?'':'s'}</b> for a 15% voucher.</p>`}<p class="muted small" style="margin:6px 0 0">${d.total_rentals} completed rentals since ${esc(shortDate(d.joined_date))}</p></div>
+    <h3 style="margin:8px 0">Rental history</h3><div class="card" style="padding:8px 16px"><table class="stack"><thead><tr><th>Rental</th><th>Car</th><th>Dates</th><th class="num">Total</th><th>Status</th><th>Review</th></tr></thead><tbody>
+    ${d.history.map(h=>`<tr><td>${esc(h.rental_id)}</td><td>${esc(h.model)}</td><td>${esc(shortDate(h.pickup_date))} – ${esc(shortDate(h.return_date))} (${h.days} d)</td><td class="num">${rp(h.total_price+h.late_fee)}</td><td>${badge(h.status)}</td><td>${h.status==='Completed'?(h.has_review?'<span class="muted small">Reviewed</span>':`<button class="btn sm" data-rev="${esc(h.rental_id)}">Give review</button>`):''}</td></tr>`).join('')}</tbody></table></div>`}
+$('#my-form').addEventListener('submit',e=>{e.preventDefault();checkMy()});
+
+$('#my-out').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');if(!b)return;let rating=0;const id=b.dataset.rev;
+  openModal(`<h3>Review ${esc(id)}</h3><div role="radiogroup" aria-label="Rating" id="sr" style="margin:10px 0">${[1,2,3,4,5].map(n=>`<button class="starbtn" data-s="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div><label for="rc">Comment (optional)</label><textarea id="rc" maxlength="200"></textarea><p class="small muted" id="rcn">0 / 200</p><p class="err" id="rerr"></p><div class="row"><button class="btn red" id="rsend">Send review</button><button class="btn ghost" data-close>Cancel</button></div>`);
+  $('#sr').onclick=ev=>{const s=ev.target.closest('[data-s]');if(!s)return;rating=+s.dataset.s;$('#sr').querySelectorAll('.starbtn').forEach(x=>x.classList.toggle('on',+x.dataset.s<=rating))};
+  $('#rc').oninput=ev=>$('#rcn').textContent=ev.target.value.length+' / 200';
+  $('#rsend').onclick=async()=>{const r=await apiPost('createReview',{rental_id:id,wa_number:myWa,rating,comment:$('#rc').value});if(!r.ok){$('#rerr').textContent=r.message;return}closeModal();toast('Thank you for your review');checkMy()}});
+
+/* ---------- ADMIN ---------- */
+let pin='',tab='today',rentals=[];
+try{pin=sessionStorage.getItem('lj-pin')||''}catch(e){}
+function showAdmin(){$('#admin-login').hidden=!!pin;$('#admin-panel').hidden=!pin;if(pin)drawTab()}
+$('#pin-form').addEventListener('submit',async e=>{e.preventDefault();const r=await apiPost('adminLogin',{pin:$('#pin').value});if(!r.ok){$('#pin-err').textContent=r.message;return}pin=$('#pin').value;try{sessionStorage.setItem('lj-pin',pin)}catch(e){}$('#pin').value='';$('#pin-err').textContent='';showAdmin()});
+$('#logout').onclick=()=>{pin='';try{sessionStorage.removeItem('lj-pin')}catch(e){}showAdmin()};
+$('#subtabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('#subtabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTab()});
+async function loadRentals(){const r=await apiPost('getAdminRentals',{pin});if(!r.ok){toast(r.message);return false}rentals=r.data;return true}
+async function drawTab(){const o=$('#admin-out');o.innerHTML='<p class="muted">Loading…</p>';
+  if(tab==='rep')return drawReport();if(tab==='demo')return drawDemo();
+  if(!await loadRentals())return;const t=today();
+  if(tab==='today'){const now=new Date(),pick=rentals.filter(r=>r.pickup_date===t&&['Pending','Confirmed'].includes(r.status)),ret=rentals.filter(r=>r.status==='On Rent'&&r.return_date<=t);
+    const item=(r,isRet)=>{const late=isRet&&new Date(r.return_date+'T'+r.pickup_time+':00+07:00')<now;return `<div class="li"><div><b>${esc(r.pickup_time)}</b> · ${esc(r.model)} <span class="muted small">${esc(r.plate_no)}</span><br><span class="small">${esc(r.customer_name)} · ${r.with_driver?'with driver · '+(r.driver_id?esc(driverName(r.driver_id)):'<span class="late">no driver yet</span>'):'self-drive'}</span></div><div style="text-align:right">${late?'<span class="late">Late</span><br>':''}${badge(r.status)}</div></div>`};
+    o.innerHTML=overdueHtml(now)+`<div class="cols2"><div class="card"><h3>Pickups today (${pick.length})</h3>${pick.map(r=>item(r,false)).join('')||'<p class="muted">No pickups today.</p>'}</div><div class="card"><h3>Returns due today or overdue (${ret.length})</h3>${ret.map(r=>item(r,true)).join('')||'<p class="muted">No returns due.</p>'}</div></div><p class="muted small">Change statuses in All rentals.</p>`;return}
+  if(tab==='cal'){const days=Array.from({length:14},(_,i)=>addDays(t,i)),carsR=await apiPost('getAllCars',{pin}),cars=carsR.ok?carsR.data:[];
+    o.innerHTML=`<div class="card scroll"><table class="cal"><thead><tr><th></th>${days.map(d=>`<th>${esc(parse(d).toLocaleDateString('en-GB',{weekday:'short'}))}<br>${esc(shortDate(d))}</th>`).join('')}</tr></thead><tbody>
+      ${cars.map(c=>`<tr><td class="carcell"><b>${esc(c.car_id)}</b> ${esc(c.model)}${c.status==='Maintenance'?' <span class="badge b-Cancelled">Maintenance</span>':''}</td>${days.map(d=>{if(c.status==='Maintenance')return'<td class="c-Maint" title="Maintenance">–</td>';const r=rentals.find(x=>x.car_id===c.car_id&&x.status!=='Cancelled'&&x.pickup_date<=d&&d<=x.return_date);return r?`<td class="c-${r.status.replace(' ','')}" title="${esc(r.rental_id+' · '+r.customer_name+' · '+r.status)}">${esc(first(r.customer_name))}</td>`:'<td></td>'}).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small" style="margin-top:10px">${['Pending','Confirmed','On Rent','Completed'].map(s=>badge(s)).join(' ')} <span class="badge b-Cancelled">Maintenance</span> <span class="muted">A car is blocked from pickup through return day.</span></p>`;return}
+  if(tab==='all')drawAll()}
+let fl={from:'',to:'',car:'',status:'',q:''};
+function drawAll(){const o=$('#admin-out');
+  o.innerHTML=`<div class="row" style="margin-bottom:14px"><div style="flex:1 1 150px"><label for="fa-f">Pickup from</label><input type="date" id="fa-f" value="${esc(fl.from)}"></div><div style="flex:1 1 150px"><label for="fa-t">Pickup to</label><input type="date" id="fa-t" value="${esc(fl.to)}"></div><div style="flex:1 1 150px"><label for="fa-c">Car</label><select id="fa-c"><option value="">All cars</option>${CARS.map(c=>`<option value="${c.car_id}" ${fl.car===c.car_id?'selected':''}>${c.car_id} ${esc(c.model)}</option>`).join('')}</select></div><div style="flex:1 1 150px"><label for="fa-s">Status</label><select id="fa-s"><option value="">All</option>${['Pending','Confirmed','On Rent','Completed','Cancelled'].map(s=>`<option ${fl.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div style="flex:2 1 200px"><label for="fa-q">Name or WhatsApp</label><input id="fa-q" type="search" value="${esc(fl.q)}"></div></div><div class="card" style="padding:8px 16px" id="all-t"></div>`;
+  const bind=(id,k)=>$(id).addEventListener('input',e=>{fl[k]=e.target.value;drawAllRows()});bind('#fa-f','from');bind('#fa-t','to');bind('#fa-c','car');bind('#fa-s','status');bind('#fa-q','q');drawAllRows()}
+function drawAllRows(){const q=fl.q.toLowerCase(),list=rentals.filter(r=>(!fl.from||r.pickup_date>=fl.from)&&(!fl.to||r.pickup_date<=fl.to)&&(!fl.car||r.car_id===fl.car)&&(!fl.status||r.status===fl.status)&&(!q||r.customer_name.toLowerCase().includes(q)||r.wa_number.includes(q))).sort((a,b)=>a.pickup_date<b.pickup_date?1:-1).slice(0,120);
+  const acts=r=>{const b=[];if(r.pricing_review_required)b.push(['price','Review price']);if(r.status==='Pending'&&!r.pricing_review_required&&(!r.with_driver||(r.driver_id&&!r.driver_wait)))b.push(['Confirmed','Confirm']);if(r.status==='Confirmed')b.push(['On Rent','Hand over']);if(r.status==='On Rent')b.push(['Completed','Return']);if(['Pending','Confirmed'].includes(r.status))b.push(['Cancelled','Cancel']);
+    const m1=`Hello ${first(r.customer_name)}, your rental ${r.rental_id} (${r.model}) from ${longDate(r.pickup_date)} ${r.pickup_time} is confirmed. Total ${rp(r.total_price)}. Lancar Jaya Rent Car`,m2=`Reminder: pick up your ${r.model} tomorrow, ${longDate(r.pickup_date)} at ${r.pickup_time}. Please bring your KTP${r.with_driver?'':' and SIM A'}. Lancar Jaya`,m3=`Reminder: please return the ${r.model} today by ${r.pickup_time}. Late returns cost 10% of the daily vehicle rate per completed whole hour; after more than 4 hours, one full daily rate applies. Lancar Jaya`;
+    return `<div class="acts">${b.map(([s,l])=>`<button class="btn sm ${s==='Cancelled'?'ghost':''}" data-st="${s}" data-id="${esc(r.rental_id)}">${l}</button>`).join('')}${r.with_driver&&ACTIVE.includes(r.status)?`<button class="btn sm ghost" data-as="${esc(r.rental_id)}">${r.driver_id?'Change driver':'Assign driver'}</button>`:''}${['Pending','Confirmed'].includes(r.status)?`<a href="${waLink(r.wa_number,m1)}" target="_blank" rel="noopener">WA confirm</a><a href="${waLink(r.wa_number,m2)}" target="_blank" rel="noopener">WA pickup reminder</a>`:''}${r.status==='On Rent'?`<a href="${waLink(r.wa_number,m3)}" target="_blank" rel="noopener">WA return reminder</a>`:''}</div>`};
+  $('#all-t').innerHTML=list.length?`<table class="stack"><thead><tr><th>Rental</th><th>Car</th><th>Customer</th><th>Dates</th><th class="num">Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.rental_id)}</td><td>${esc(r.car_id)} ${esc(r.model)}${r.with_driver?`<br><span class="small muted">with driver · pref ${esc(r.driver_pref&&r.driver_pref!=='Any'?r.driver_pref.toLowerCase():'none')} · </span>${r.driver_id?`<span class="small">${esc(r.driver_name||driverName(r.driver_id))}</span>`:`<span class="small late">${r.driver_wait?'waiting: no driver free':'no driver yet'}</span>`}`:''}</td><td>${esc(r.customer_name)}<br><span class="small muted">${esc(r.wa_number)}</span></td><td>${esc(shortDate(r.pickup_date))} ${esc(r.pickup_time)} – ${esc(shortDate(r.return_date))}</td><td class="num">${rp(r.total_price)}${r.late_fee?`<br><span class="small late">+${rp(r.late_fee)} late</span>`:''}${r.pricing_review_required?'<br><span class="badge b-Pending">Price review</span>':''}${r.late_fee_review_required?'<br><span class="badge b-Pending">Late fee review</span>':''}</td><td>${badge(r.status)}</td><td>${acts(r)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No rentals match.</p>'}
+$('#admin-out').addEventListener('click',e=>{const priceBtn=e.target.closest('[data-st=\"price\"]');if(priceBtn){reviewAddonPrice(priceBtn.dataset.id);return}const as=e.target.closest('[data-as]');if(as){assignModal(as.dataset.as);return}const b=e.target.closest('[data-st]');if(!b)return;const r=rentals.find(x=>x.rental_id===b.dataset.id),s=b.dataset.st;
+  let body='';const nowL=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+  if(s==='On Rent')body=`<label class="chk"><input type="checkbox" id="m-doc"><span>KTP${r.with_driver?'':' and SIM A'} checked (not stored)</span></label><label for="m-oo">Odometer at pickup (km)</label><input id="m-oo" type="number" min="1" inputmode="numeric">`;
+  if(s==='Completed')body=`<p class="small muted">Planned return ${esc(longDate(r.return_date))} ${esc(r.pickup_time)} · odometer out ${esc(r.odometer_out)} km</p><label for="m-oi">Odometer at return (km)</label><input id="m-oi" type="number" inputmode="numeric"><label for="m-ar" style="margin-top:10px">Actual return</label><input id="m-ar" type="datetime-local" value="${nowL()}"><p id="m-fee" style="font-weight:700"></p>`;
+  if(s==='Cancelled')body=`<p>Cancel ${esc(r.rental_id)} for ${esc(r.customer_name)}? The car becomes free again.</p>`;
+  if(s==='Confirmed')body=`<p>Confirm ${esc(r.rental_id)}: ${esc(r.model)}, ${esc(longDate(r.pickup_date))} to ${esc(longDate(r.return_date))}.</p>`;
+  openModal(`<h3>${s==='On Rent'?'Hand over the car':s==='Completed'?'Car returned':s==='Cancelled'?'Cancel rental':'Confirm rental'}</h3><div style="margin:12px 0">${body}</div><p class="err" id="m-err"></p><div class="row"><button class="btn red" id="m-go">${s==='Cancelled'?'Yes, cancel':'Save'}</button><button class="btn ghost" data-close>Close</button></div>`);
+  const fee=$('#m-ar');if(fee){const up=()=>{const f=lateFee(r,fee.value);$('#m-fee').textContent=f?'Late fee: '+rp(f):'On time: no late fee'};fee.oninput=up;up()}
+  $('#m-go').onclick=async()=>{const d={pin,rental_id:r.rental_id,status:s};if(s==='On Rent'){d.docs_checked=$('#m-doc').checked;d.odometer_out=$('#m-oo').value}if(s==='Completed'){d.odometer_in=$('#m-oi').value;d.actual_return=$('#m-ar').value}
+    const res=await apiPost('updateStatus',d);if(!res.ok){$('#m-err').textContent=res.message;return}closeModal();toast(res.data.reward?'This customer now has a 15% voucher':r.rental_id+' is now '+s);await loadRentals();drawAllRows()}});
+
+/* reports */
+let repMonth=(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)})(),chartRO;
+async function drawReport(){const o=$('#admin-out'),r=await apiPost('getReport',{pin,month:repMonth});if(!r.ok){o.innerHTML=`<p class="err">${esc(r.message)}</p>`;return}const d=r.data;
+  o.innerHTML=`<div class="row" style="margin-bottom:16px"><div><label for="rm">Month</label><input type="month" id="rm" value="${esc(repMonth)}"></div><button class="btn ghost" id="csv">Copy month as CSV</button></div>
+  <div class="kpis">${[['Income',rp(d.total_income)],['Completed rentals',d.completed],['Average length',d.avg_days.toFixed(1)+' days'],['Fleet utilization',Math.round(d.utilization*100)+'%'],['Cancellation rate',Math.round(d.cancel_rate*100)+'%'],['Mileage',new Intl.NumberFormat('id-ID').format(d.km)+' km']].map(([l,v])=>`<div class="card"><span class="small muted">${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
+  <div class="cols2"><div class="card"><h3>Daily income, completed rentals by pickup date</h3><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Daily income chart"></svg></div></div>
+  <div class="card bars"><h3>Utilization per car (rented days ÷ ${d.dim})</h3>${d.cars.slice().sort((a,b)=>b.utilization-a.utilization).map(c=>`<div class="r"><span>${esc(c.car_id)} ${esc(c.model.replace('Toyota ',''))}</span><div class="t"><div class="f" style="width:${Math.round(c.utilization*100)}%"></div></div><span class="num">${Math.round(c.utilization*100)}%</span></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:16px;padding:8px 16px"><table class="stack"><thead><tr><th>Car</th><th class="num">Rentals</th><th class="num">Days rented</th><th class="num">Income</th><th class="num">Km driven</th><th class="num">Rating</th></tr></thead><tbody>${d.cars.map(c=>`<tr><td>${esc(c.car_id)} ${esc(c.model)}</td><td class="num">${c.rentals}</td><td class="num">${c.days}</td><td class="num">${rp(c.income)}</td><td class="num">${new Intl.NumberFormat('id-ID').format(c.km)}</td><td class="num">${c.rating?c.rating.toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div>
+  <textarea id="csvbox" hidden readonly style="margin-top:12px;min-height:160px;font-family:monospace;font-size:13px"></textarea>`;
+  $('#rm').onchange=e=>{if(e.target.value){repMonth=e.target.value;drawReport()}};
+  $('#csv').onclick=()=>{const cols=['rental_id','car_id','pickup_date','return_date','days','customer_name','wa_number','total_price','late_fee','status'],txt=[cols.join(',')].concat(d.rows.map(x=>cols.map(k=>`"${String(x[k]).replace(/"/g,'""')}"`).join(','))).join('\n'),box=$('#csvbox');box.value=txt;box.hidden=false;
+    navigator.clipboard.writeText(txt).then(()=>toast(d.rows.length+' rows copied as CSV'),()=>{box.select();toast('Select all and copy the CSV below')})};
+  const s=$('#chart'),fig=$('#fig');if(chartRO)chartRO.disconnect();
+  const draw=()=>{const W=fig.clientWidth,Hh=fig.clientHeight,l=W<420?44:64,b=28,t=12,mx=Math.max(1,...d.daily),x=i=>l+(W-l-10)*i/(d.dim-1),y=v=>t+(Hh-t-b)*(1-v/mx);
+    const ticks=[0,mx/2,mx].map(v=>`<line x1="${l}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v>=1e6?(v/1e6).toFixed(1)+'jt':Math.round(v/1e3)+'rb'}</text>`).join('');
+    const days=[1,Math.ceil(d.dim/2),d.dim].map(n=>`<text x="${x(n-1)}" y="${Hh-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${n}</text>`).join('');
+    const pts=d.daily.map((v,i)=>x(i)+','+y(v)).join(' ');
+    s.innerHTML=ticks+days+`<polyline points="${l},${y(0)} ${pts} ${x(d.dim-1)},${y(0)}" fill="var(--redbg)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/>`};
+  chartRO=new ResizeObserver(draw);chartRO.observe(fig)}
+
+async function drawDemo(){const o=$('#admin-out'),r=await apiPost('getAllCars',{pin}),cars=r.ok?r.data:[];
+  o.innerHTML=`<div class="cols2"><div class="card"><h3>Fleet status</h3><p class="muted small">A car in Maintenance is hidden from customer availability. Changes are saved to the shared Cars sheet.</p>${cars.map(c=>`<div class="li"><span><b>${esc(c.car_id)}</b> ${esc(c.model)}</span><select data-car="${esc(c.car_id)}" style="width:auto"><option ${c.status==='Active'?'selected':''}>Active</option><option ${c.status==='Maintenance'?'selected':''}>Maintenance</option></select></div>`).join('')}</div>
+  <div class="card"><h3>Shared database connection</h3><p>Customer bookings, customer records, fleet status, reviews and reports are stored in the linked Google Sheet through Apps Script.</p><p class="small muted">The application does not expose a reset button because shared business records must not be deleted from the live website. Driver names and gender are managed in the Drivers sheet; confirm the operational roster before live use.</p><p class="small"><b>Admin WhatsApp:</b> ${SET.admin_wa?esc(SET.admin_wa):'Not configured in Script Properties (ADMIN_WA).'}</p></div></div>`;
+  o.querySelectorAll('[data-car]').forEach(sel=>sel.onchange=async()=>{const x=await apiPost('setCarStatus',{pin,car_id:sel.dataset.car,status:sel.value});toast(x.ok?x.data.car_id+' is now '+x.data.status:x.message)});
+}
+
+/* ---------- overdue alert, driver assignment ---------- */
+function overdueHtml(now){const od=rentals.filter(r=>r.status==='On Rent'&&new Date(r.return_date+'T'+r.pickup_time+':00+07:00')<now).map(r=>({r,next:rentals.filter(x=>x.car_id===r.car_id&&x.rental_id!==r.rental_id&&['Pending','Confirmed'].includes(x.status)&&x.pickup_date>r.return_date).sort((a,b)=>a.pickup_date<b.pickup_date?-1:1)[0]}));
+  if(!od.length)return'';
+  return `<div class="card" style="border:2px solid var(--red);margin-bottom:16px"><h3 class="late">Overdue returns (${od.length})</h3>${od.map(({r,next})=>`<div class="li"><div><b>${esc(r.rental_id)}</b> · ${esc(r.model)} <span class="muted small">${esc(r.plate_no)}</span><br><span class="small">${esc(r.customer_name)} · due ${esc(shortDate(r.return_date))} ${esc(r.pickup_time)} · late fee so far ${rp(lateFee(r,now))}</span></div><div style="text-align:right">${next?`<span class="late small">Next booking ${esc(next.rental_id)} picks up ${esc(shortDate(next.pickup_date))}</span>`:'<span class="muted small">No upcoming booking for this car</span>'}</div></div>`).join('')}<p class="small muted" style="margin-bottom:0">No automatic cancellation, reassignment or compensation: the Admin resolves each conflict manually.</p></div>`}
+async function assignModal(id){const r=rentals.find(x=>x.rental_id===id);const dr=await apiPost('getDrivers',{pin});if(!dr.ok){toast(dr.message);return}driverRoster=dr.data;
+  const femaleFree=driverRoster.some(x=>x.gender==='Female'&&!driverBusy(x.driver_id,r.pickup_date,r.return_date,r.rental_id,rentals));
+  const maleFree=driverRoster.some(x=>x.gender==='Male'&&!driverBusy(x.driver_id,r.pickup_date,r.return_date,r.rental_id,rentals));
+  const effectivePref=r.driver_pref==='Female'&&!femaleFree&&maleFree?'Male':r.driver_pref;
+  openModal(`<h3>Assign a driver to ${esc(id)}</h3><p class="small muted">${esc(r.model)} · ${esc(shortDate(r.pickup_date))} – ${esc(shortDate(r.return_date))} · effective preference: ${esc(effectivePref&&effectivePref!=='Any'?effectivePref:'any')}</p>${driverRoster.map(dr=>{const b=driverBusy(dr.driver_id,r.pickup_date,r.return_date,r.rental_id,rentals);const genderMismatch=(effectivePref==='Female'&&dr.gender!=='Female')||(effectivePref==='Male'&&dr.gender!=='Male');return `<label class="chk"><input type="radio" name="drv" value="${esc(dr.driver_id)}" ${r.driver_id===dr.driver_id?'checked':''} ${b||genderMismatch?'disabled':''}><span><b>${esc(dr.name)}</b> · ${esc(dr.gender)} · ${b?'busy on these dates':genderMismatch?'does not match effective preference':'available'}</span></label>`}).join('')}<p class="small muted">The Admin assigns the actual driver. Under BR-10, if the female preference cannot be met and a male driver is available, the system switches the effective preference to male. If no suitable driver is available, the rental remains Pending.</p><p class="err" id="m-err"></p><div class="row"><button class="btn red" id="m-go">Assign</button><button class="btn ghost" data-close>Close</button></div>`);
+  $('#m-go').onclick=async()=>{const sel=document.querySelector('[name=drv]:checked');if(!sel){$('#m-err').textContent='Choose an available driver.';return}const res=await apiPost('assignDriver',{pin,rental_id:id,driver_id:sel.value});if(!res.ok){$('#m-err').textContent=res.message;return}closeModal();toast(res.data.note||((res.data.rental&&res.data.rental.driver_name)||driverName(sel.value))+' assigned to '+id);await loadRentals();drawAllRows()}}
+
+function reviewAddonPrice(id){const r=rentals.find(x=>x.rental_id===id);if(!r)return;const names=(r.addons||[]).map(x=>x==='A02'?'Child car seat':x==='A03'?'Cikarang delivery and pickup':x).join(', ');openModal(`<h3>Confirm add-on amount</h3><p class="small muted">${esc(id)} · ${esc(names||'Additional service')}</p><p class="small">The charging basis was marked TBD in the project requirement. Enter the final amount agreed with the customer. Enter 0 if no additional charge applies.</p><label for="price-final">Final add-on amount (IDR)</label><input id="price-final" type="number" min="0" step="1" value="0"><p class="err" id="price-err"></p><div class="row"><button class="btn red" id="price-save">Save final amount</button><button class="btn ghost" data-close>Close</button></div>`);$('#price-save').onclick=async()=>{const amount=$('#price-final').value;if(amount===''){ $('#price-err').textContent='Enter the final amount.';return}const out=await apiPost('setFinalAddonPrice',{pin,rental_id:id,amount});if(!out.ok){$('#price-err').textContent=out.message;return}closeModal();toast('Final add-on amount saved. Rental can now be confirmed.');await loadRentals();drawAllRows()}}
+
+
+/* ---------- compare cars ---------- */
+function cmpBar(){$('#cmpbar').hidden=!cmp.length;$('#cmpn').textContent=cmp.length+' of 3 selected';$('#cmpgo').disabled=cmp.length<2}
+$('#cars').addEventListener('change',e=>{const c=e.target.closest('[data-cmp]');if(!c)return;const id=c.dataset.cmp;if(c.checked){if(cmp.length>=3){c.checked=false;toast('Compare up to 3 cars');return}cmp.push(id)}else cmp=cmp.filter(x=>x!==id);cmpBar()});
+$('#cmpclr').onclick=()=>{cmp=[];drawFleet();cmpBar()};
+$('#cmpgo').onclick=()=>{const cs=cmp.map(id=>fleet.find(c=>c.car_id===id)).filter(Boolean),row=(l,f)=>`<tr><td class="muted">${l}</td>${cs.map(c=>`<td>${f(c)}</td>`).join('')}</tr>`;
+  openModal(`<h3>Compare cars</h3><div class="scroll"><table><thead><tr><th></th>${cs.map(c=>`<th>${esc(c.model)}</th>`).join('')}</tr></thead><tbody>${row('Type',c=>esc(c.type))}${row('Seats',c=>c.seats)}${row('Transmission',c=>esc(c.transmission))}${row('Price per day',c=>rp(c.price_per_day))}${row('3 days',c=>rp(c.price_per_day*3))}${row('7 days (10% off)',c=>rp(c.price_per_day*7*.9))}${row('Self-drive',c=>c.driver_only?'No, with driver only':'Yes')}${row('Rating',c=>c.reviews?c.rating.toFixed(1)+' ('+c.reviews+')':'–')}</tbody></table></div><div class="row" style="margin-top:14px"><button class="btn ghost" data-close>Close</button></div>`)};
+
+/* ---------- dark mode ---------- */
+const themeBtn=$('#theme'),root=document.documentElement;
+function applyTheme(t){if(t)root.dataset.theme=t;themeBtn.textContent=(root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'Light mode':'Dark mode'}
+{let t=null;try{t=localStorage.getItem('lj-theme')}catch(e){}applyTheme(t)}
+themeBtn.onclick=()=>{const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),t=cur==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('lj-theme',t)}catch(e){}};
+
+/* ---------- project page: user stories and metric tests ---------- */
+const US=[['US-01','Browse and compare the fleet','Must','fleet','Fleet: filters and Compare'],['US-02','Check availability for dates','Must','rent','Rent, steps 1–2'],['US-03','Driver option and preference','Must','rent','Rent, step 1: With driver and preferred gender'],['US-04','Add-ons and estimated price','Must','rent','Rent, steps 3 and 5'],['US-05','Submit a booking request','Must','rent','Rent, step 5: Confirm rental'],['US-06','Admin access with a PIN','Must','admin','Admin (PIN stored in Script Properties)'],['US-07','Manage rentals and status','Must','admin','Admin › All rentals'],['US-08','Assign a driver','Must','admin','Admin › All rentals › Assign driver'],['US-09','Fleet calendar','Should','admin','Admin › Fleet calendar'],['US-10','WhatsApp wa.me messages','Should','rent','Rent confirmation and Admin › All rentals'],['US-11','Late fee and overdue alert','Should','admin','Admin › Today and the Return form'],['US-12','Loyalty vouchers','Should','my','My Rentals: stamp card'],['US-13','Reports and utilization','Should','admin','Admin › Reports'],['US-14','Review a completed rental','Could','my','My Rentals › Give review']];
+$('#us').innerHTML=US.map(([id,t,p,v,w])=>`<tr><td><b>${id}</b></td><td>${t}</td><td>${p}</td><td><a href="#${v}" style="color:var(--blue)">${w}</a></td></tr>`).join('');
+const M1=[['Same dates as a Confirmed rental',[[0,4,'Confirmed']],[0,4],false],['Inside an existing rental',[[0,4,'Confirmed']],[1,3],false],['Overlaps the start',[[0,4,'Confirmed']],[-2,1],false],['Overlaps the end',[[0,4,'Confirmed']],[3,6],false],['Covers the whole existing rental',[[0,4,'Confirmed']],[-1,6],false],['Returns on the existing pickup day',[[0,4,'Confirmed']],[-3,0],false],['Picks up on the existing return day',[[0,4,'Confirmed']],[4,6],false],['Ends the day before the existing pickup',[[0,4,'Confirmed']],[-3,-1],true],['Starts the day after the existing return',[[0,4,'Confirmed']],[5,7],true],['Existing rental is Pending',[[0,4,'Pending']],[2,5],false],['Existing rental is On Rent',[[0,4,'On Rent']],[2,5],false],['Existing rental is Completed',[[0,4,'Completed']],[2,5],true],['Existing rental is Cancelled',[[0,4,'Cancelled']],[2,5],true],['Fits exactly in a gap between two rentals',[[0,2,'Confirmed'],[6,8,'Confirmed']],[3,5],true],['One day too long for the gap',[[0,2,'Confirmed'],[6,8,'Confirmed']],[3,6],false],['One-day rental on a free day',[[0,4,'Confirmed']],[8,9],true],['One-day rental touching the return day',[[0,4,'Confirmed']],[4,5],false],['Same dates, different car',[[0,4,'Confirmed','C02']],[0,4],true],['Overlaps the last of three rentals',[[0,1,'Confirmed'],[3,4,'Confirmed'],[6,7,'Pending']],[7,9],false],['Two identical requests submitted at once',[],[0,3],'twice']];
+function runM1(){const saved=db,base=addDays(today(),10),o=n=>addDays(base,n),out=[];
+  const req=(s,e)=>({customer_name:'Test',wa_number:'081200000999',car_id:'C01',pickup_date:o(s),return_date:o(e),pickup_time:'09:00',with_driver:false,docs_ack:true,addons:[]});
+  const tryBook=x=>{try{H.createRental(x);return true}catch(e){return false}};
+  try{M1.forEach(([name,ex,nw,expect])=>{db={cars:CARS.map(c=>({...c})),rentals:ex.map(([s,e,st,car],i)=>({rental_id:'T'+i,car_id:car||'C01',pickup_date:o(s),return_date:o(e),status:st,with_driver:false})),customers:[],reviews:[],seq:0};
+    if(expect==='twice'){const a=tryBook(req(nw[0],nw[1])),b=tryBook(req(nw[0],nw[1]));out.push({name,exp:'1st accepted, 2nd rejected',got:(a?'1st accepted':'1st rejected')+', '+(b?'2nd accepted':'2nd rejected'),ok:a&&!b})}
+    else{const g=tryBook(req(nw[0],nw[1]));out.push({name:name+` (new: day ${nw[0]}→${nw[1]})`,exp:expect?'Accepted':'Rejected',got:g?'Accepted':'Rejected',ok:g===expect})}})}
+  finally{db=saved}return out}
+function runM2(){
+  const P=id=>CARS.find(c=>c.car_id===id),V={customers:[{wa_number:'v',voucher_available:true}]};
+  const T=(car,n,driver,voucher,expected)=>{const got=calc(P(car),n,!!driver,[],voucher?'v':null,voucher?V:{customers:[]}).total_price;return{name:`${car} · ${n} day${n>1?'s':''}${driver?' · with driver':''}${voucher?' · 15% voucher':''}`,exp:rp(expected),got:rp(got),ok:got===expected}};
+  const L=(name,car,hours,expected)=>{const actualMs=new Date('2027-01-10T09:00:00+07:00').getTime()+hours*3600000,actual=new Date(actualMs).toISOString();const got=lateFee({return_date:'2027-01-10',pickup_time:'09:00'},actual,P(car));return{name,exp:rp(expected),got:rp(got),ok:got===expected}};
+  return [
+    T('C01',1,false,false,250000),T('C01',3,false,false,750000),T('C02',6,false,false,1650000),
+    T('C02',7,false,false,1732500),T('C03',7,false,false,2047500),T('C03',7,true,false,3447500),
+    T('C03',7,true,true,3333750),T('C04',14,false,false,4410000),T('C05',2,true,false,1150000),
+    T('C06',7,false,false,2835000),T('C07',5,false,true,2550000),T('C07',8,false,true,4080000),
+    T('C08',2,true,false,2800000),T('C08',7,true,false,8960000),
+    L('Xenia late 2 whole hours','C03',2,65000),L('Xenia late exactly 4 whole hours','C03',4,130000),
+    L('Xenia late 5 whole hours','C03',5,325000),L('Agya late 1 whole hour','C01',1,25000),
+    L('Innova late 3 whole hours','C07',3,180000),L('Avanza AT late exactly 4 hours','C05',4,150000),
+    L('Xpander late 30 minutes: no completed hour','C06',0.5,0),L('Avanza MT late 24 completed hours: daily threshold','C04',24,350000)
+  ];
+}
+function testTable(rows){const n=rows.filter(x=>x.ok).length;return `<p style="font-weight:800;margin:14px 0 6px;color:${n===rows.length?'var(--ok)':'var(--red)'}">${n} of ${rows.length} passed</p><div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Expected</th><th>Result</th><th>Check</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.exp)}</td><td>${esc(x.got)}</td><td>${x.ok?'<span class="badge b-Completed">Pass</span>':'<span class="badge b-OnRent">Fail</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+async function runProjectChecks(group){const target=group==='M1'?'#m1o':'#m2o';$(target).innerHTML='<p class="muted small">Running non-destructive backend checks…</p>';if(IS_GAS){const r=await apiPost('runAcceptanceChecks',{});if(!r.ok){$(target).innerHTML=`<p class="err">${esc(r.message)}</p>`;return}$(target).innerHTML=testTable(r.data[group]||[]);return}$(target).innerHTML=testTable(group==='M1'?runM1():runM2())}
+$('#m1').onclick=()=>runProjectChecks('M1');
+$('#m2').onclick=()=>runProjectChecks('M2');
+
+/* ---------- router ---------- */
+const VIEWS=['home','fleet','rent','my','admin','project'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='home')renderHome();if(v==='fleet')renderFleet();if(v==='rent'){if(!rs.t0)rs.t0=Date.now();drawRent()}if(v==='admin')showAdmin();window.scrollTo(0,0)}
+load();
+async function boot(){
+  if(IS_GAS){const cfg=await apiGet('getSettings');if(cfg.ok)Object.assign(SET,cfg.data);else toast(cfg.message)}
+  setQsLimits();window.addEventListener('hashchange',route);route();
+  if(!IS_GAS)toast('Browser preview only — use the deployed Apps Script web app for shared Google Sheets data.');
+}
+boot();
+}
+</script>
+</body>
+</html>
